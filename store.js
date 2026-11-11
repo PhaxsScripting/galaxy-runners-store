@@ -420,13 +420,19 @@
   function start() {
     readHash();
     wire();
-    if (!api || !cfg.squareApplicationId || !cfg.squareLocationId || typeof fetch !== 'function') {
+    if (!api || typeof fetch !== 'function') {
       closed();
       return;
     }
     call('GET', '/v1/webstore/status').then(function (r) {
       if (!r.ok || !r.data.open || !Array.isArray(r.data.items) || !r.data.items.length) {
         closed(r.ok ? r.data.message : '');
+        return;
+      }
+      cfg.squareApplicationId = cfg.squareApplicationId || String(r.data.applicationId || '');
+      cfg.squareLocationId = cfg.squareLocationId || String(r.data.locationId || '');
+      if (!cfg.squareApplicationId || !cfg.squareLocationId) {
+        closed();
         return;
       }
       state.env = r.data.env === 'production' ? 'production' : 'sandbox';
