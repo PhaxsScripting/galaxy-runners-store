@@ -1,0 +1,88 @@
+.nav {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 10px 16px 0;
+}
+
+.nav a {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  color: var(--muted);
+  font-family: var(--title);
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+}
+
+.nav a:hover { color: var(--text); border-color: var(--line); }
+.nav a[aria-current='page'] { color: #fff; border-color: #4a3d85; background: rgba(155, 123, 255, 0.16); }
+.nav a:focus-visible, .actions a:focus-visible, footer a:focus-visible, .prose a:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin: 26px auto 0;
+}
+
+.actions .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.btn.cyan { background: linear-gradient(135deg, #8af0ff, #1fa7c4); color: #032530; box-shadow: 0 6px 0 #11687c, 0 0 24px rgba(67, 214, 232, 0.45); }
+
+.modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.modes li {
+  padding: 16px 16px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(8, 6, 20, 0.45);
+}
+
+.modes b {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--title);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #fff;
+}
+
+.modes span { color: #cfc8ef; font-size: 15px; }
+
+.prose { color: #cfc8ef; font-size: 16px; }
+.prose p, .prose ul { margin: 0 0 12px; }
+.prose ul { padding-left: 20px; }
+.prose li { margin: 0 0 8px; }
+.prose b { color: var(--text); }
+.prose h3 { margin: 22px 0 8px; font-family: var(--title); font-weight: 900; font-size: 17px; letter-spacing: 0.06em; color: #fff; }
+.prose a, footer a { color: var(--cyan); }
+.prose .updated { color: var(--muted); font-size: 14px; }
+
+footer a { margin: 0 6px; }
+
+@media (max-width: 640px) {
+  .nav { padding-top: 6px; }
+  .nav a { padding: 7px 10px; font-size: 13px; }
+  .actions .btn { flex: 1 1 100%; }
+}

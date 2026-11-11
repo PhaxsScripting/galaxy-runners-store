@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Galaxy Runners Privacy</title>
+<meta name="description" content="What Galaxy Runners collects, why, and what you can do about it.">
+<meta name="theme-color" content="#120c2a">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.3'%3E%3Cstop offset='0' stop-color='%23c9a7ff'/%3E%3Cstop offset='.6' stop-color='%236a45ff'/%3E%3Cstop offset='1' stop-color='%231b0d48'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='20' fill='url(%23g)'/%3E%3Cellipse cx='32' cy='34' rx='30' ry='7' fill='none' stroke='%23ffd36b' stroke-width='4' transform='rotate(-16 32 34)'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="store.css">
+<link rel="stylesheet" href="site.css">
+<script src="sky.js" defer></script>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="planets" aria-hidden="true"><div class="planet p1"></div><div class="planet p2"></div><div class="planet p3"></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="gem-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9fbff"/><stop offset=".45" stop-color="#43d6e8"/><stop offset="1" stop-color="#6a45ff"/></linearGradient>
+    <linearGradient id="gem-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset="1" stop-color="#9b7bff" stop-opacity=".2"/></linearGradient>
+    <linearGradient id="gold-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c2"/><stop offset=".5" stop-color="#ffd36b"/><stop offset="1" stop-color="#ff8a33"/></linearGradient>
+    <linearGradient id="pink-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd1ea"/><stop offset=".5" stop-color="#ff6fb5"/><stop offset="1" stop-color="#9b7bff"/></linearGradient>
+    <linearGradient id="purple-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3d8ff"/><stop offset=".5" stop-color="#9b7bff"/><stop offset="1" stop-color="#43d6e8"/></linearGradient>
+  </defs>
+</svg>
+<div class="lights" aria-hidden="true"><i class="bulb" style="--i:0"></i><i class="bulb" style="--i:1"></i><i class="bulb" style="--i:2"></i><i class="bulb" style="--i:3"></i><i class="bulb" style="--i:4"></i><i class="bulb" style="--i:5"></i><i class="bulb" style="--i:6"></i><i class="bulb" style="--i:7"></i><i class="bulb" style="--i:8"></i><i class="bulb" style="--i:9"></i><i class="bulb" style="--i:10"></i><i class="bulb" style="--i:11"></i><i class="bulb" style="--i:12"></i><i class="bulb" style="--i:13"></i><i class="bulb" style="--i:14"></i><i class="bulb" style="--i:15"></i><i class="bulb" style="--i:16"></i><i class="bulb" style="--i:17"></i><i class="bulb" style="--i:18"></i><i class="bulb" style="--i:19"></i></div>
+<nav class="nav" aria-label="Site"><a href="./">HOME</a><a href="store.html">STORE</a><a href="support.html">SUPPORT</a><a href="privacy.html" aria-current="page">PRIVACY</a><a href="terms.html">TERMS</a></nav>
+
+<header class="top">
+  <h1 class="logo"><span>GALAXY RUNNERS</span></h1>
+  <p class="sub">PRIVACY</p>
+  <p class="tag">What we collect and why.</p>
+</header>
+
+<main>
+  <section class="panel" aria-labelledby="h-who">
+    <h2 id="h-who">PRIVACY POLICY</h2>
+    <div class="prose">
+      <p class="updated">Last updated November 11, 2026</p>
+      <p>Galaxy Runners is made by Ph4x. This page says what the game and this website collect, why, who else handles it and what you can do about it. Questions go to staff on our <a href="https://discord.gg/Cb24f6kYSw" rel="noopener">Discord</a>.</p>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-collect">
+    <h2 id="h-collect">WHAT WE COLLECT</h2>
+    <div class="prose">
+      <h3>YOUR ACCOUNT</h3>
+      <ul>
+        <li>Your Meta user ID, so we can check you own the game and verify things you buy.</li>
+        <li>Your PlayFab player ID and the name you pick in game.</li>
+        <li>The age group Meta gives us for your account (child, teen or adult). We only use it to turn voice chat off by default on child accounts.</li>
+      </ul>
+      <h3>YOUR GAME</h3>
+      <ul>
+        <li>Your cosmetics, shiny rocks, level, prestige, daily challenges, login streak, ranked rating and trades.</li>
+        <li>What you bought, when, and the order or purchase id.</li>
+      </ul>
+      <h3>SECURITY AND PERFORMANCE</h3>
+      <ul>
+        <li>Your game version and build, and checks that look for cheating: whether the device looks rooted, debugged or emulated, the app's signing certificate, and the names of unknown code loaded into the game.</li>
+        <li>Your IP address, used for rate limits and to stop abuse. It can show up in our server logs.</li>
+        <li>Performance numbers like frame rate and stutters, so we can fix lag.</li>
+      </ul>
+      <h3>VOICE CHAT</h3>
+      <ul>
+        <li>Voice chat is live and only goes to players in your room. We don't record or store it.</li>
+      </ul>
+      <h3>REPORTS AND MODERATION</h3>
+      <ul>
+        <li>When someone reports a player or staff take action, we keep the report, the player IDs, the room and the action taken. Staff get alerts about reports, cheating and store problems in a private staff channel on Discord.</li>
+      </ul>
+      <h3>THE WEB STORE</h3>
+      <ul>
+        <li>You type in your player ID. Square handles the payment, and we get the order id, the item, the amount and whether it went through. We never see your card, Cash App or bank details.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-use">
+    <h2 id="h-use">HOW WE USE IT</h2>
+    <div class="prose">
+      <ul>
+        <li>To run the game, save your progress and deliver what you buy.</li>
+        <li>To catch cheaters, handle reports and keep lobbies safe.</li>
+        <li>To find bugs and fix lag.</li>
+      </ul>
+      <p>We don't sell your data. There are no ads in the game and no ad or analytics trackers on this website.</p>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-share">
+    <h2 id="h-share">WHO ELSE HANDLES IT</h2>
+    <div class="prose">
+      <p>These services run parts of the game for us and only get what they need for that:</p>
+      <ul>
+        <li><b>Meta</b> for the Quest platform, sign in and in game purchases.</li>
+        <li><b>Microsoft PlayFab</b> for accounts, inventory and saved progress.</li>
+        <li><b>Photon by Exit Games</b> for multiplayer rooms and voice chat.</li>
+        <li><b>Render</b> for our game servers.</li>
+        <li><b>Square</b> for web store payments.</li>
+        <li><b>Discord</b> for our community server and private staff alerts.</li>
+        <li><b>GitHub</b> hosts this website.</li>
+      </ul>
+      <p>Each one has its own privacy policy. We'd also share information if the law requires it.</p>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-keep">
+    <h2 id="h-keep">HOW LONG WE KEEP IT</h2>
+    <div class="prose">
+      <p>Account and game data stay while your account exists. Server logs are only kept for a short time by our host. Moderation records stay so bans and repeat problems can be checked later.</p>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-kids">
+    <h2 id="h-kids">KIDS</h2>
+    <div class="prose">
+      <p>Galaxy Runners is played on Meta accounts, and Meta's rules decide who can have one. On child accounts voice chat is off by default. We only collect what the game needs to work and stay fair. A parent or guardian can ask us to look at or delete their kid's data at any time.</p>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-rights">
+    <h2 id="h-rights">YOUR CHOICES</h2>
+    <div class="prose">
+      <ul>
+        <li>Turn voice chat off on the computer in game, or mute any player from the scoreboard.</li>
+        <li>Ask to see your data or have it deleted by messaging staff on <a href="https://discord.gg/Cb24f6kYSw" rel="noopener">Discord</a> with your player ID.</li>
+      </ul>
+      <p>If this policy changes, the date at the top changes too, and big changes get posted in the Discord.</p>
+    </div>
+  </section>
+</main>
+
+<footer>Galaxy Runners by Ph4x.<br><a href="support.html">Support</a> <a href="privacy.html">Privacy</a> <a href="terms.html">Terms</a> <a href="https://discord.gg/Cb24f6kYSw" rel="noopener">Discord</a></footer>
+</body>
+</html>

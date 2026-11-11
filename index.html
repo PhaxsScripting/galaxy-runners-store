@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Galaxy Runners Store</title>
-<meta name="description" content="Shiny rocks, packs and the Galaxy Pass for your Galaxy Runners account.">
+<title>Galaxy Runners</title>
+<meta name="description" content="A monke tag game in space for Meta Quest. Run, climb and tag your friends across planets.">
 <meta name="theme-color" content="#120c2a">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.3'%3E%3Cstop offset='0' stop-color='%23c9a7ff'/%3E%3Cstop offset='.6' stop-color='%236a45ff'/%3E%3Cstop offset='1' stop-color='%231b0d48'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='20' fill='url(%23g)'/%3E%3Cellipse cx='32' cy='34' rx='30' ry='7' fill='none' stroke='%23ffd36b' stroke-width='4' transform='rotate(-16 32 34)'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="store.css">
-<script src="config.js" defer></script>
-<script src="store.js" defer></script>
+<link rel="stylesheet" href="site.css">
+<script src="sky.js" defer></script>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -25,90 +25,50 @@
   </defs>
 </svg>
 <div class="lights" aria-hidden="true"><i class="bulb" style="--i:0"></i><i class="bulb" style="--i:1"></i><i class="bulb" style="--i:2"></i><i class="bulb" style="--i:3"></i><i class="bulb" style="--i:4"></i><i class="bulb" style="--i:5"></i><i class="bulb" style="--i:6"></i><i class="bulb" style="--i:7"></i><i class="bulb" style="--i:8"></i><i class="bulb" style="--i:9"></i><i class="bulb" style="--i:10"></i><i class="bulb" style="--i:11"></i><i class="bulb" style="--i:12"></i><i class="bulb" style="--i:13"></i><i class="bulb" style="--i:14"></i><i class="bulb" style="--i:15"></i><i class="bulb" style="--i:16"></i><i class="bulb" style="--i:17"></i><i class="bulb" style="--i:18"></i><i class="bulb" style="--i:19"></i></div>
+<nav class="nav" aria-label="Site"><a href="./" aria-current="page">HOME</a><a href="store.html">STORE</a><a href="support.html">SUPPORT</a><a href="privacy.html">PRIVACY</a><a href="terms.html">TERMS</a></nav>
 
 <header class="top">
   <h1 class="logo"><span>GALAXY RUNNERS</span></h1>
-  <p class="sub">STORE</p>
-  <p class="tag">Shiny rocks, packs and the pass. It all goes straight to your account.</p>
-  <p id="test-mode" class="test-mode" hidden><b>TEST MODE</b> Payments here are test payments. No real money moves.</p>
+  <p class="sub">MONKE TAG IN SPACE</p>
+  <p class="tag">Run, climb and tag your friends across a space station full of maps on Meta Quest.</p>
+  <div class="actions">
+    <a class="btn cyan" href="https://www.meta.com/experiences/1328834443654288/" rel="noopener">GET IT ON QUEST</a>
+    <a class="btn" href="https://discord.gg/Cb24f6kYSw" rel="noopener">JOIN THE DISCORD</a>
+    <a class="btn ghost" href="store.html">STORE</a>
+  </div>
 </header>
 
 <main>
-  <section id="loading" class="panel loading"><p>Opening the store...</p></section>
-
-  <section id="closed" class="panel closed" hidden>
-    <h2>The store is closed right now</h2>
-    <p id="closed-text">Check back a bit later.</p>
+  <section class="panel" aria-labelledby="h-play">
+    <h2 id="h-play">WHAT YOU CAN PLAY</h2>
+    <ul class="modes">
+      <li><b>CASUAL</b><span>No tagging. Just climb, hang out and mess around with your friends.</span></li>
+      <li><b>INFECTION</b><span>One monke starts it and every tag spreads it. Last one left wins.</span></li>
+      <li><b>RANKED</b><span>Every round moves your Galaxy Rating up or down.</span></li>
+      <li><b>FREEZE</b><span>Get tagged and you freeze in place.</span></li>
+      <li><b>HUNT</b><span>Everyone's got a target, and someone's got you.</span></li>
+      <li><b>PAINTBRAWL</b><span>Two teams, one winner.</span></li>
+      <li><b>RACE</b><span>Race the whole lobby round the raceway.</span></li>
+      <li><b>HIDE AND SEEK</b><span>One seeker, everyone else finds a spot and stays quiet.</span></li>
+    </ul>
   </section>
 
-  <div id="steps" hidden>
-    <section class="panel step" id="step-account" aria-labelledby="h-account">
-      <h2 id="h-account"><span class="num">1</span>FIND YOUR ACCOUNT</h2>
-      <form id="find-form" novalidate>
-        <label for="player-id">Player ID</label>
-        <div class="row">
-          <input id="player-id" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="24" placeholder="Like 1A2B3C4D5E6F7A8B">
-          <button id="find" type="submit" class="btn">FIND ME</button>
-        </div>
-        <p class="hint">It's on the SUPPORT screen of the computer in game, next to PLAYERID.</p>
-      </form>
-      <div id="who" class="who" hidden>
-        <p class="who-label">Is this you?</p>
-        <p id="who-name" class="who-name"></p>
-        <div class="row">
-          <button id="yes-me" type="button" class="btn good">YES, THAT'S ME</button>
-          <button id="not-me" type="button" class="btn ghost">NOT ME</button>
-        </div>
-      </div>
-      <div id="buying-for" class="buying-for" hidden>Buying for <b id="for-name"></b><button id="change" type="button" class="link">CHANGE</button></div>
-      <p id="account-msg" class="msg" role="status" aria-live="polite"></p>
-    </section>
+  <section class="panel" aria-labelledby="h-more">
+    <h2 id="h-more">THERE'S MORE</h2>
+    <div class="prose">
+      <p>Level up, prestige, do your daily challenges and keep your login streak going. Trade cosmetics with other players and open boxes you get from playing.</p>
+      <p>During live events the sky over the maps changes and the whole lobby plays along.</p>
+    </div>
+  </section>
 
-    <section class="panel step locked" id="step-items" aria-labelledby="h-items">
-      <h2 id="h-items"><span class="num">2</span>PICK SOMETHING</h2>
-      <p class="locked-note">Find your account first.</p>
-      <div id="items" class="items"></div>
-      <p id="items-msg" class="msg" role="status" aria-live="polite"></p>
-    </section>
-
-    <section class="panel step locked" id="step-pay" aria-labelledby="h-pay">
-      <h2 id="h-pay"><span class="num">3</span>PAY</h2>
-      <p class="locked-note">Pick something first.</p>
-      <div id="pay" class="pay" hidden>
-        <dl class="summary">
-          <div><dt>ITEM</dt><dd id="sum-item"></dd></div>
-          <div><dt>FOR</dt><dd id="sum-for"></dd></div>
-          <div class="total"><dt>TOTAL</dt><dd id="sum-total"></dd></div>
-        </dl>
-        <div id="cash-app-pay" class="cash-app"></div>
-        <p id="pay-msg" class="msg" role="status" aria-live="polite"></p>
-        <p class="fine">You'll confirm it in Cash App. On a phone it opens the app and brings you back here. Players under 18 need a parent's OK to buy.</p>
-      </div>
-      <div id="result" class="result" hidden role="status" aria-live="polite">
-        <p id="result-title" class="result-title"></p>
-        <p id="result-text"></p>
-        <p id="result-order" class="order"></p>
-        <div class="row">
-          <button id="result-action" type="button" class="btn"></button>
-          <button id="result-back" type="button" class="btn ghost" hidden>BACK TO THE STORE</button>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <section class="panel terms" id="terms" aria-labelledby="h-terms">
-    <h2 id="h-terms">REFUNDS AND TERMS</h2>
-    <ul>
-      <li>Everything here is a digital item for your Galaxy Runners account. It goes to the player ID you confirm, so make sure it's yours.</li>
-      <li>Items land on your account as soon as the payment goes through. If something didn't show up or you got charged twice, message us on Discord with your order id and we'll sort it out.</li>
-      <li>Purchases are final once the item is on your account, unless the law where you live says otherwise. Charged back payments get looked at by staff.</li>
-      <li>Shiny rocks and items have no cash value and can't be swapped back for money.</li>
-      <li>Payments are handled by Square. We never see your Cash App or bank details.</li>
-    </ul>
-    <p class="age">Players under 18 need a parent's OK to buy.</p>
+  <section class="panel" aria-labelledby="h-help">
+    <h2 id="h-help">NEED HELP</h2>
+    <div class="prose">
+      <p>Stuck, banned, missing something you bought or found a bug? Check the <a href="support.html">support page</a> or ask in the <a href="https://discord.gg/Cb24f6kYSw" rel="noopener">Discord</a>.</p>
+    </div>
   </section>
 </main>
 
-<footer>Galaxy Runners by Ph4x. Payments by Square.</footer>
+<footer>Galaxy Runners by Ph4x.<br><a href="support.html">Support</a> <a href="privacy.html">Privacy</a> <a href="terms.html">Terms</a> <a href="https://discord.gg/Cb24f6kYSw" rel="noopener">Discord</a></footer>
 </body>
 </html>
