@@ -6,13 +6,15 @@
 <title>Galaxy Runners Store</title>
 <meta name="description" content="Shiny rocks, packs and the Galaxy Pass for your Galaxy Runners account.">
 <meta name="theme-color" content="#120c2a">
-<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://gummy-tag-backend.onrender.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.3'%3E%3Cstop offset='0' stop-color='%23c9a7ff'/%3E%3Cstop offset='.6' stop-color='%236a45ff'/%3E%3Cstop offset='1' stop-color='%231b0d48'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='20' fill='url(%23g)'/%3E%3Cellipse cx='32' cy='34' rx='30' ry='7' fill='none' stroke='%23ffd36b' stroke-width='4' transform='rotate(-16 32 34)'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="store.css">
 <link rel="stylesheet" href="site.css">
 <script src="sky.js" defer></script>
 <script src="config.js" defer></script>
-<script src="store.js" defer></script>
+<script src="shop.js" defer></script>
+<link rel="stylesheet" href="shop.css">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -38,82 +40,42 @@
 </header>
 
 <main>
-  <section id="loading" class="panel loading"><p>Opening the store...</p></section>
-
-  <section id="closed" class="panel closed" hidden>
-    <h2>The store is closed right now</h2>
-    <p id="closed-text">Check back a bit later.</p>
+  <p id="shop-status" class="shop-status" role="status" aria-live="polite">Loading the shop...</p>
+  <section id="order-box" class="panel" hidden aria-labelledby="order-title">
+    <h2 id="order-title">YOUR ORDER</h2>
+    <p id="order-message" role="status" aria-live="polite"></p>
+    <p id="order-id" class="order"></p>
+    <button id="check-order" class="btn" type="button">CHECK AGAIN</button>
   </section>
-
-  <div id="steps" hidden>
-    <section class="panel step" id="step-account" aria-labelledby="h-account">
-      <h2 id="h-account"><span class="num">1</span>FIND YOUR ACCOUNT</h2>
-      <form id="find-form" novalidate>
-        <label for="player-id">Player ID</label>
-        <div class="row">
-          <input id="player-id" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="24" placeholder="Like 1A2B3C4D5E6F7A8B">
-          <button id="find" type="submit" class="btn">FIND ME</button>
-        </div>
-        <p class="hint">It's on the SUPPORT screen of the computer in game, next to PLAYERID.</p>
-      </form>
-      <div id="who" class="who" hidden>
-        <p class="who-label">Is this you?</p>
-        <p id="who-name" class="who-name"></p>
-        <div class="row">
-          <button id="yes-me" type="button" class="btn good">YES, THAT'S ME</button>
-          <button id="not-me" type="button" class="btn ghost">NOT ME</button>
-        </div>
-      </div>
-      <div id="buying-for" class="buying-for" hidden>Buying for <b id="for-name"></b><button id="change" type="button" class="link">CHANGE</button></div>
-      <p id="account-msg" class="msg" role="status" aria-live="polite"></p>
+  <div class="shop-layout">
+    <section class="panel catalog" aria-labelledby="catalog-title">
+      <h2 id="catalog-title">PICK YOUR NEXT UPGRADE</h2>
+      <div id="filters" class="filters" role="group" aria-label="Product categories"></div>
+      <div id="items" class="items" aria-live="polite"></div>
+      <p id="empty" hidden>No items in this category right now.</p>
     </section>
-
-    <section class="panel step locked" id="step-items" aria-labelledby="h-items">
-      <h2 id="h-items"><span class="num">2</span>PICK SOMETHING</h2>
-      <p class="locked-note">Find your account first.</p>
-      <div id="items" class="items"></div>
-      <p id="items-msg" class="msg" role="status" aria-live="polite"></p>
-    </section>
-
-    <section class="panel step locked" id="step-pay" aria-labelledby="h-pay">
-      <h2 id="h-pay"><span class="num">3</span>PAY</h2>
-      <p class="locked-note">Pick something first.</p>
-      <div id="pay" class="pay" hidden>
-        <dl class="summary">
-          <div><dt>ITEM</dt><dd id="sum-item"></dd></div>
-          <div><dt>FOR</dt><dd id="sum-for"></dd></div>
-          <div class="total"><dt>TOTAL</dt><dd id="sum-total"></dd></div>
-        </dl>
-        <div id="cash-app-pay" class="cash-app"></div>
-        <p id="pay-msg" class="msg" role="status" aria-live="polite"></p>
-        <p class="fine">You'll confirm it in Cash App. On a phone it opens the app and brings you back here. Players under 18 need a parent's OK to buy.</p>
+    <aside class="panel account" aria-labelledby="account-title">
+      <h2 id="account-title">YOUR GAME ACCOUNT</h2>
+      <div id="link-step">
+        <p>Link from your headset so your purchase goes to the right account.</p>
+        <ol class="link-steps"><li>Keep Galaxy Runners open on your headset.</li><li>Find PLAYERID on the computer's SUPPORT screen and enter it here.</li><li>Request a code, then enter the private code shown inside your headset. It lasts 5 minutes.</li></ol>
+        <form id="request-form"><label for="player-id">Player ID</label><input id="player-id" maxlength="20" placeholder="Your in-game player ID" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button id="request-button" class="btn ghost" type="submit">SEND CODE TO MY GAME</button></form>
+        <p class="hint">Your player ID chooses the account. The private headset code proves you own it. Staff will never ask for your code.</p>
+        <form id="link-form">
+          <label for="link-code">Store link code</label>
+          <input id="link-code" placeholder="ABCDE-FGHJK" maxlength="11" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+          <button class="btn" id="link-button" type="submit">LINK MY ACCOUNT</button>
+        </form>
       </div>
-      <div id="result" class="result" hidden role="status" aria-live="polite">
-        <p id="result-title" class="result-title"></p>
-        <p id="result-text"></p>
-        <p id="result-order" class="order"></p>
-        <div class="row">
-          <button id="result-action" type="button" class="btn"></button>
-          <button id="result-back" type="button" class="btn ghost" hidden>BACK TO THE STORE</button>
-        </div>
-      </div>
-    </section>
+      <div id="linked" hidden><p class="who-label">PURCHASES GO TO</p><p id="account-name" class="who-name"></p><p id="account-id" class="account-id"></p><button id="logout" class="link" type="button">UNLINK THIS BROWSER</button></div>
+      <p id="account-message" class="msg" role="status" aria-live="polite"></p>
+      <div class="selection"><h3>YOUR PICK</h3><p id="selected-title">Choose an item from the shop.</p><p id="selected-price" class="selected-price"></p><p class="hint">Any applicable tax is shown at checkout.</p><button id="checkout" class="btn good" type="button" disabled>CONTINUE TO STRIPE</button><p id="checkout-message" class="msg" role="status" aria-live="polite"></p></div>
+      <p class="fine">Payment details stay on Stripe's checkout. Confirm the item and total there. Your rewards are delivered after payment is verified.</p>
+    </aside>
   </div>
-
-  <section class="panel terms" id="terms" aria-labelledby="h-terms">
-    <h2 id="h-terms">REFUNDS AND TERMS</h2>
-    <ul>
-      <li>Everything here is a digital item for your Galaxy Runners account. It goes to the player ID you confirm, so make sure it's yours.</li>
-      <li>Items land on your account as soon as the payment goes through. If something didn't show up or you got charged twice, message us on Discord with your order id and we'll sort it out.</li>
-      <li>Purchases are final once the item is on your account, unless the law where you live says otherwise. Charged back payments get looked at by staff.</li>
-      <li>Shiny rocks and items have no cash value and can't be swapped back for money.</li>
-      <li>Payments are handled by Square. We never see your Cash App or bank details.</li>
-      <li>The full <a class="link" href="terms.html">terms</a> and <a class="link" href="privacy.html">privacy policy</a> cover the rest.</li>
-    </ul>
-    <p class="age">Players under 18 need a parent's OK to buy.</p>
-  </section>
+  <section class="panel terms" aria-labelledby="h-terms"><h2 id="h-terms">BEFORE YOU BUY</h2><ul><li>These are digital items for the linked Galaxy Runners account. Check the player name and ID before paying.</li><li>Already bought it? Use your order ID when contacting support. Closing the browser does not cancel a confirmed payment.</li><li>A Founder pack is a cosmetic pack. It does not grant staff access or Founder powers.</li><li>Players under 18 need a parent's permission to buy.</li></ul><p><a class="link" href="terms.html">Terms</a> and <a class="link" href="privacy.html">privacy policy</a></p></section>
 </main>
 
-<footer>Galaxy Runners by Ph4x. Payments by Square.<br><a href="support.html">Support</a> <a href="privacy.html">Privacy</a> <a href="terms.html">Terms</a> <a href="https://discord.gg/Cb24f6kYSw" rel="noopener">Discord</a></footer>
+<footer>Galaxy Runners by Ph4x. Payments through Stripe.<br><a href="support.html">Support</a> <a href="privacy.html">Privacy</a> <a href="terms.html">Terms</a> <a href="https://discord.gg/sdx9BG4Rkd" rel="noopener">Discord</a></footer>
 </body>
 </html>
