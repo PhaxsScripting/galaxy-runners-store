@@ -30,3 +30,9 @@
 .terms { margin-top: 26px; }
 @media(max-width:850px) { .shop-layout { grid-template-columns: 1fr; } .account { position: static; order: -1; } }
 @media(max-width:440px) { .catalog .items { grid-template-columns: 1fr; } .shop-layout { gap: 16px; } }
+
+.coming-soon { display: inline-block; margin-top: 12px; border: 1px solid #9e83db; border-radius: 18px; padding: 5px 10px; font-size: .75rem; letter-spacing: .06em; color: #e4d8ff; background: #372455; }
+.menus .product-gem { width: 76px; height: 56px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 20%, 15% 20%, 15% 78%, 85% 78%, 85% 23%, 0 23%); background: linear-gradient(120deg, #bdfbff, #53c8ed, #975bff); }
+.powers .product-gem { clip-path: polygon(52% 0, 100% 0, 64% 38%, 100% 38%, 23% 100%, 43% 54%, 0 54%); background: linear-gradient(115deg, #fffcd0, #ffd862, #f18d36); }
+.time .product-gem { border-radius: 50%; clip-path: none; width: 64px; height: 64px; background: conic-gradient(#91fff0, #50addf, #aa78ff, #91fff0); box-shadow: inset 0 0 0 10px #1b123b, 0 0 20px #8760ff; }
+#checkout:disabled { cursor: not-allowed; opacity: .5; }
