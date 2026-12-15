@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   var api = String((window.GR_STORE || {}).api || '').replace(/\/+$/, '');
-  var state = { token: '', account: null, items: [], selected: null, open: false, category: 'all', key: '', busy: false, order: '' };
+  var state = { token: '', account: null, items: [], selected: null, open: false, category: 'all', key: '', busy: false, order: '', generation: 0, incomingSku: '' };
   var categories = { all: 'ALL', cosmetics: 'COSMETICS', menus: 'MENUS', powers: 'POWERS', time: 'MOD TIME' };
   function $(id) { return document.getElementById(id); }
   function text(id, value) { $(id).textContent = value || ''; }
@@ -67,44 +67,76 @@
       $('filters').appendChild(button);
     });
   }
+  function pickOffer(sku) {
+    state.selected = state.items.find(function (item) { return item.sku === sku; }) || null;
+    text('selected-title', state.selected ? state.selected.title : 'Choose an item from the shop.');
+    text('selected-price', state.selected ? state.selected.price : '');
+    text('checkout-message', state.selected && state.selected.available === false ? state.selected.message : '');
+  }
+  function acceptHandoff() {
+    var incoming = new URLSearchParams(location.hash.slice(1));
+    if (!incoming.has('id') && !incoming.has('sku')) return false;
+    state.incomingSku = incoming.get('sku') || '';
+    state.generation++; state.key = ''; state.busy = false;
+    if (incoming.has('id')) {
+      var id = (incoming.get('id') || '').trim().toUpperCase();
+      state.token = ''; state.account = null; state.order = '';
+      $('player-id').value = /^[0-9A-FO]{8,20}$/.test(id) ? id : '';
+      $('request-button').disabled = false; $('order-box').hidden = true;
+      text('account-message', 'Check this player ID, then link it before buying.');
+    }
+    pickOffer(state.incomingSku);
+    history.replaceState(null, '', location.pathname + location.search);
+    remember(); account(); render();
+    return true;
+  }
+  window.addEventListener('hashchange', acceptHandoff);
   async function checkOrder() {
     if (!state.order) return;
     $('order-box').hidden = false; text('order-id', state.order);
     if (!state.account) { text('order-message', 'Select your player ID to check this order.'); return; }
     $('check-order').disabled = true;
+    var generation = state.generation;
     try {
       var data = await call('order', { token: state.token, orderId: state.order });
+      if (generation !== state.generation) return;
       text('order-message', data.message);
       $('check-order').hidden = ['granted', 'tested', 'review', 'expired', 'refunded'].indexOf(data.status) >= 0;
       if (data.status === 'granted' || data.status === 'expired') { state.key = ''; remember(); }
-    } catch (err) { text('order-message', err.message); }
-    finally { $('check-order').disabled = false; }
+    } catch (err) { if (generation === state.generation) text('order-message', err.message); }
+    finally { if (generation === state.generation) $('check-order').disabled = false; }
   }
   $('request-form').addEventListener('submit', async function (event) {
     event.preventDefault(); $('request-button').disabled = true;
+    var generation = state.generation;
     try {
       var data = await call('recipient', { id: $('player-id').value });
+      if (generation !== state.generation) return;
       state.token = data.token; state.account = data.account; state.key = ''; state.order = ''; remember(); account();
       text('account-message', (data.correctedZero ? 'Changed O to 0 (zero). ' : '') + 'Player ID linked for one hour. Check the name and ID above before buying.');
-    } catch (err) { text('account-message', err.message); }
-    finally { $('request-button').disabled = false; }
+    } catch (err) { if (generation === state.generation) text('account-message', err.message); }
+    finally { if (generation === state.generation) $('request-button').disabled = false; }
   });
   $('logout').addEventListener('click', async function () {
-    try { await call('logout', { token: state.token }); } catch (err) { text('account-message', err.message); return; }
+    var generation = state.generation;
+    try { await call('logout', { token: state.token }); } catch (err) { if (generation === state.generation) text('account-message', err.message); return; }
+    if (generation !== state.generation) return;
     state.token = ''; state.account = null; state.key = ''; remember(); account(); text('account-message', 'This browser is unlinked.');
   });
   $('checkout').addEventListener('click', async function () {
     if (state.busy || !state.account || !state.selected || state.selected.available === false || !state.open) return;
     state.busy = true; account(); text('checkout-message', 'Opening secure checkout...');
+    var generation = state.generation;
     if (!state.key) state.key = crypto.randomUUID();
     remember();
     try {
       var data = await call('checkout', { token: state.token, sku: state.selected.sku, key: state.key });
+      if (generation !== state.generation) return;
       state.order = data.orderId || state.order; remember();
       if (data.url && new URL(data.url).origin === 'https://checkout.stripe.com') { window.location.assign(data.url); return; }
       await checkOrder(); text('checkout-message', data.message || 'Check your order above.');
-    } catch (err) { text('checkout-message', err.message); }
-    finally { state.busy = false; account(); }
+    } catch (err) { if (generation === state.generation) text('checkout-message', err.message); }
+    finally { if (generation === state.generation) { state.busy = false; account(); } }
   });
   $('check-order').addEventListener('click', checkOrder);
   (async function () {
@@ -112,15 +144,18 @@
     try { saved = JSON.parse(sessionStorage.getItem('gr-shop') || 'null'); } catch (err) {}
     if (saved) { state.token = typeof saved.token === 'string' ? saved.token : ''; state.order = saved.order || ''; state.key = saved.key || ''; }
     var params = new URLSearchParams(location.search);
-    if (/^GR[0-9A-F]{20}$/.test(params.get('order') || params.get('cancelled') || '')) state.order = params.get('order') || params.get('cancelled');
+    var handed = acceptHandoff();
+    if (handed) saved = null;
+    if (!handed && /^GR[0-9A-F]{20}$/.test(params.get('order') || params.get('cancelled') || '')) state.order = params.get('order') || params.get('cancelled');
     history.replaceState(null, '', location.pathname);
     try {
       var data = await call('status'); state.open = data.open === true; state.items = (Array.isArray(data.items) ? data.items : []).concat(Array.isArray(data.upcoming) ? data.upcoming : []);
       text('shop-status', data.mode === 'test' ? 'TEST SHOP: no real payments. Test purchases are limited to staff accounts.' : data.message || 'Select your player ID, choose an item, then pay securely with Stripe.');
       if (!state.open) text('shop-status', data.message || 'Checkout is not open yet. You can browse the shop.');
       filters(); render();
-      if (saved && saved.sku) { state.selected = state.items.find(function (i) { return i.sku === saved.sku; }) || null; if (state.selected) { text('selected-title', state.selected.title); text('selected-price', state.selected.price); text('checkout-message', state.selected.available === false ? state.selected.message : ''); render(); } }
-      if (state.token) { var linked = await call('account', { token: state.token }); state.account = linked.account; }
+      var pickSku = state.incomingSku || state.generation === 0 && saved && saved.sku;
+      if (pickSku) { pickOffer(pickSku); render(); }
+      if (state.token) { var requestedToken = state.token, generation = state.generation; var linked = await call('account', { token: requestedToken }); if (generation === state.generation && requestedToken === state.token) state.account = linked.account; }
       account(); await checkOrder();
     } catch (err) { text('shop-status', err.message); account(); }
   })();
