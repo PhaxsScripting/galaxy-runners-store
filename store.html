@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Galaxy Runners Store</title>
-<meta name="description" content="Shiny rocks, packs and the Galaxy Pass for your Galaxy Runners account.">
+<meta name="description" content="The official Galaxy Runners store.">
 <meta name="theme-color" content="#120c2a">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://gummy-tag-backend.onrender.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
@@ -35,7 +35,7 @@
 <header class="top">
   <h1 class="logo"><span>GALAXY RUNNERS</span></h1>
   <p class="sub">STORE</p>
-  <p class="tag">Shiny rocks, packs and the pass. It all goes straight to your account.</p>
+  <p class="tag">New items are coming. Choose the player who will receive your purchases.</p>
   <p id="test-mode" class="test-mode" hidden><b>TEST MODE</b> Payments here are test payments. No real money moves.</p>
 </header>
 
@@ -52,28 +52,22 @@
       <h2 id="catalog-title">PICK YOUR NEXT UPGRADE</h2>
       <div id="filters" class="filters" role="group" aria-label="Product categories"></div>
       <div id="items" class="items" aria-live="polite"></div>
-      <p id="empty" hidden>No items in this category right now.</p>
+      <p id="empty" hidden>The previous items have been removed. New items will appear here once they are ready.</p>
     </section>
     <aside class="panel account" aria-labelledby="account-title">
       <h2 id="account-title">YOUR GAME ACCOUNT</h2>
       <div id="link-step">
-        <p>Link from your headset so your purchase goes to the right account.</p>
-        <ol class="link-steps"><li>Keep Galaxy Runners open on your headset.</li><li>Find PLAYERID on the computer's SUPPORT screen and enter it here.</li><li>Request a code, then enter the private code shown inside your headset. It lasts 5 minutes.</li></ol>
-        <form id="request-form"><label for="player-id">Player ID</label><input id="player-id" maxlength="20" placeholder="Your in-game player ID" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button id="request-button" class="btn ghost" type="submit">SEND CODE TO MY GAME</button></form>
-        <p class="hint">Your player ID chooses the account. The private headset code proves you own it. Staff will never ask for your code.</p>
-        <form id="link-form">
-          <label for="link-code">Store link code</label>
-          <input id="link-code" placeholder="ABCDE-FGHJK" maxlength="11" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
-          <button class="btn" id="link-button" type="submit">LINK MY ACCOUNT</button>
-        </form>
+        <p>Enter PLAYERID from the game computer's SUPPORT screen. That's all you need to select your player.</p>
+        <form id="request-form"><label for="player-id">Player ID</label><input id="player-id" maxlength="20" placeholder="Your in-game player ID" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="zero-note" required><p id="zero-note" class="hint"><b>0 is the number zero, not the letter O.</b> Player IDs only use 0 to 9 and A to F. Any O you type will be changed to 0.</p><button id="request-button" class="btn" type="submit">LINK MY PLAYER ID</button></form>
+        <p class="hint">Check the name and ID shown after linking. This selects a purchase recipient. It does not sign into the game account.</p>
       </div>
-      <div id="linked" hidden><p class="who-label">PURCHASES GO TO</p><p id="account-name" class="who-name"></p><p id="account-id" class="account-id"></p><button id="logout" class="link" type="button">UNLINK THIS BROWSER</button></div>
+      <div id="linked" hidden><p class="who-label">PURCHASES GO TO</p><p id="account-name" class="who-name"></p><p id="account-id" class="account-id"></p><button id="logout" class="link" type="button">CHANGE PLAYER ID</button></div>
       <p id="account-message" class="msg" role="status" aria-live="polite"></p>
       <div class="selection"><h3>YOUR PICK</h3><p id="selected-title">Choose an item from the shop.</p><p id="selected-price" class="selected-price"></p><p class="hint">Any applicable tax is shown at checkout.</p><button id="checkout" class="btn good" type="button" disabled>CONTINUE TO STRIPE</button><p id="checkout-message" class="msg" role="status" aria-live="polite"></p></div>
       <p class="fine">Payment details stay on Stripe's checkout. Confirm the item and total there. Your rewards are delivered after payment is verified.</p>
     </aside>
   </div>
-  <section class="panel terms" aria-labelledby="h-terms"><h2 id="h-terms">BEFORE YOU BUY</h2><ul><li>These are digital items for the linked Galaxy Runners account. Check the player name and ID before paying.</li><li>Already bought it? Use your order ID when contacting support. Closing the browser does not cancel a confirmed payment.</li><li>A Founder pack is a cosmetic pack. It does not grant staff access or Founder powers.</li><li>Players under 18 need a parent's permission to buy.</li></ul><p><a class="link" href="terms.html">Terms</a> and <a class="link" href="privacy.html">privacy policy</a></p></section>
+  <section class="panel terms" aria-labelledby="h-terms"><h2 id="h-terms">BEFORE YOU BUY</h2><ul><li>These are digital items for the linked Galaxy Runners account. Check the player name and ID before paying.</li><li>Already bought it? Use your order ID when contacting support. Closing the browser does not cancel a confirmed payment.</li><li>Players under 18 need a parent's permission to buy.</li></ul><p><a class="link" href="terms.html">Terms</a> and <a class="link" href="privacy.html">privacy policy</a></p></section>
 </main>
 
 <footer>Galaxy Runners by Ph4x. Payments through Stripe.<br><a href="support.html">Support</a> <a href="privacy.html">Privacy</a> <a href="terms.html">Terms</a> <a href="https://discord.gg/sdx9BG4Rkd" rel="noopener">Discord</a></footer>

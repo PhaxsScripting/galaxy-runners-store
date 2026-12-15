@@ -2,7 +2,7 @@
   'use strict';
   var api = String((window.GR_STORE || {}).api || '').replace(/\/+$/, '');
   var state = { token: '', account: null, items: [], selected: null, open: false, category: 'all', key: '', busy: false, order: '' };
-  var categories = { all: 'ALL', rocks: 'SHINY ROCKS', pack: 'PACKS', cosmetics: 'COSMETICS', pass: 'PASS', vip: 'VIP' };
+  var categories = { all: 'ALL' };
   function $(id) { return document.getElementById(id); }
   function text(id, value) { $(id).textContent = value || ''; }
   function remember() {
@@ -51,13 +51,14 @@
       card.addEventListener('click', function () {
         if (state.busy) return;
         if (!state.selected || state.selected.sku !== item.sku) state.key = '';
-        state.selected = item; text('selected-title', item.title); text('selected-price', item.price); text('checkout-message', state.account ? '' : 'Link your game account to buy this item.');
+        state.selected = item; text('selected-title', item.title); text('selected-price', item.price); text('checkout-message', state.account ? '' : 'Select your player ID to buy this item.');
         remember(); account(); render();
       });
       root.appendChild(card);
     });
   }
   function filters() {
+    if (!state.items.length) return;
     Object.keys(categories).forEach(function (key) {
       if (key !== 'all' && !state.items.some(function (i) { return i.tag === key; })) return;
       var button = document.createElement('button'); button.type = 'button'; button.className = 'filter'; button.textContent = categories[key]; button.setAttribute('aria-pressed', String(key === state.category));
@@ -68,12 +69,12 @@
   async function checkOrder() {
     if (!state.order) return;
     $('order-box').hidden = false; text('order-id', state.order);
-    if (!state.account) { text('order-message', 'Link your game account to check this order.'); return; }
+    if (!state.account) { text('order-message', 'Select your player ID to check this order.'); return; }
     $('check-order').disabled = true;
     try {
       var data = await call('order', { token: state.token, orderId: state.order });
       text('order-message', data.message);
-      $('check-order').hidden = ['granted', 'review', 'expired'].indexOf(data.status) >= 0;
+      $('check-order').hidden = ['granted', 'tested', 'review', 'expired'].indexOf(data.status) >= 0;
       if (data.status === 'granted' || data.status === 'expired') { state.key = ''; remember(); }
     } catch (err) { text('order-message', err.message); }
     finally { $('check-order').disabled = false; }
@@ -81,17 +82,11 @@
   $('request-form').addEventListener('submit', async function (event) {
     event.preventDefault(); $('request-button').disabled = true;
     try {
-      var data = await call('link/request', { id: $('player-id').value.trim().toUpperCase() });
-      text('account-message', data.message); $('link-code').focus();
+      var data = await call('recipient', { id: $('player-id').value });
+      state.token = data.token; state.account = data.account; state.key = ''; state.order = ''; remember(); account();
+      text('account-message', (data.correctedZero ? 'Changed O to 0 (zero). ' : '') + 'Player ID linked for one hour. Check the name and ID above before buying.');
     } catch (err) { text('account-message', err.message); }
     finally { $('request-button').disabled = false; }
-  });
-  $('link-form').addEventListener('submit', async function (event) {
-    event.preventDefault(); $('link-button').disabled = true; text('account-message', 'Checking your code...');
-    try {
-      var data = await call('link', { code: $('link-code').value }); state.token = data.token; state.account = data.account; $('link-code').value = ''; remember(); account(); text('account-message', 'Your game account is linked to this browser for one hour.'); await checkOrder();
-    } catch (err) { text('account-message', err.message); }
-    finally { $('link-button').disabled = false; }
   });
   $('logout').addEventListener('click', async function () {
     try { await call('logout', { token: state.token }); } catch (err) { text('account-message', err.message); return; }
@@ -120,7 +115,7 @@
     history.replaceState(null, '', location.pathname);
     try {
       var data = await call('status'); state.open = data.open === true; state.items = Array.isArray(data.items) ? data.items : [];
-      text('shop-status', data.mode === 'test' ? 'TEST SHOP: no real payments. Test purchases are limited to staff accounts.' : data.message || 'Link your game account, choose an item, then pay securely with Stripe.');
+      text('shop-status', data.mode === 'test' ? 'TEST SHOP: no real payments. Test purchases are limited to staff accounts.' : data.message || 'Select your player ID, choose an item, then pay securely with Stripe.');
       if (!state.open) text('shop-status', data.message || 'Checkout is not open yet. You can browse the shop.');
       filters(); render();
       if (saved && saved.sku) { state.selected = state.items.find(function (i) { return i.sku === saved.sku; }) || null; if (state.selected) { text('selected-title', state.selected.title); text('selected-price', state.selected.price); render(); } }
