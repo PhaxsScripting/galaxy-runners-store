@@ -36,3 +36,20 @@
 .powers .product-gem { clip-path: polygon(52% 0, 100% 0, 64% 38%, 100% 38%, 23% 100%, 43% 54%, 0 54%); background: linear-gradient(115deg, #fffcd0, #ffd862, #f18d36); }
 .time .product-gem { border-radius: 50%; clip-path: none; width: 64px; height: 64px; background: conic-gradient(#91fff0, #50addf, #aa78ff, #91fff0); box-shadow: inset 0 0 0 10px #1b123b, 0 0 20px #8760ff; }
 #checkout:disabled { cursor: not-allowed; opacity: .5; }
+
+#confirm-row:not([hidden]) { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0; font-size: .95rem; line-height: 1.45; cursor: pointer; }
+#confirm-player { flex: none; width: 20px; height: 20px; margin: 1px 0; accent-color: var(--cyan); }
+#confirm-text, #order-product, #order-id, .who-name { overflow-wrap: anywhere; }
+#order-product { font-weight: 800; color: var(--gold); }
+#order-box[data-state="granted"] { border-color: var(--green, #7dffb0); }
+#order-box[data-state="review"] { border-color: var(--gold); }
+#order-message, .order-help { line-height: 1.5; }
+.order-help { color: var(--muted); font-size: .93rem; }
+#request-form input[type="text"] { min-width: 0; width: 100%; }
+#player-id { font-size: 1rem; letter-spacing: .03em; }
+#request-button { letter-spacing: .03em; white-space: normal; padding-inline: 8px; }
+.card .price { margin-top: auto; }
+.card .product-art { width: 100%; }
+.shop-layout > *, .catalog .card { min-width: 0; }
+@media (max-width:850px) { .account { order: 0; scroll-margin-top: 16px; } .card { padding: 13px; } .product-art { height: 70px; } }
+#confirm-row[hidden] { display: none; }
