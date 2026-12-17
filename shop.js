@@ -42,7 +42,7 @@
     $('confirm-row').hidden = !ready || delayed;
     text('confirm-text', ready ? 'Send ' + state.selected.title + ' to ' + state.account.name + ' (' + state.account.playfabId + ').' : '');
     $('checkout').disabled = !ready || delayed || !$('confirm-player').checked || state.busy || checking;
-    text('checkout', delayed ? 'CHECK ORDER ABOVE' : 'CONTINUE TO STRIPE');
+    text('checkout', !state.open ? 'CHECKOUT CLOSED' : delayed ? 'CHECK ORDER ABOVE' : 'CONTINUE TO STRIPE');
     $('logout').disabled = state.busy;
   }
   var previews = {
@@ -99,7 +99,7 @@
       card.addEventListener('click', function () {
         if (state.busy) return;
         if (!state.selected || state.selected.sku !== item.sku) { state.key = ''; $('confirm-player').checked = false; }
-        state.selected = item; showPick(item); text('selected-title', item.title); text('selected-price', item.price); text('checkout-message', item.available === false ? item.message : state.account ? '' : 'Select your player ID to buy this item.');
+        state.selected = item; showPick(item); text('selected-title', item.title); text('selected-price', item.price); text('checkout-message', item.available === false ? item.message : !state.open ? 'Preview only. Checkout is closed.' : state.account ? '' : 'Select your player ID to buy this item.');
         remember(); account();
         Array.from(root.children).forEach(function (node) { node.setAttribute('aria-pressed', String(node === card)); });
         if (window.matchMedia('(max-width:850px)').matches) $('account-title').parentElement.scrollIntoView({ block: 'start' });
@@ -232,7 +232,7 @@
     try {
       var data = await call('status'); state.open = data.open === true && data.mode === 'live'; state.items = (Array.isArray(data.items) ? data.items : []).concat(Array.isArray(data.upcoming) ? data.upcoming : []);
       text('shop-status', data.mode === 'test' ? 'TEST SHOP: no real payments. Test purchases are limited to staff accounts.' : data.message || 'Select your player ID, choose an item, then pay securely with Stripe.');
-      if (!state.open) text('shop-status', data.message || 'Checkout is not open yet. You can browse the shop.');
+      if (!state.open && data.mode === 'live') text('shop-status', 'Browse the collection. Checkout is closed while we verify in-game delivery.');
       filters(); render();
       var pickSku = state.incomingSku || state.generation === 0 && saved && saved.sku;
       if (pickSku) { pickOffer(pickSku); render(); }
