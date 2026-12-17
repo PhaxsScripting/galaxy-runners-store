@@ -23,18 +23,11 @@
 #checkout, #link-button { width: 100%; font-size: .95rem; letter-spacing: .03em; padding-inline: 10px; }
 .account .fine { font-size: .875rem; }
 .product-art { height: 95px; display: grid; place-items: center; margin-bottom: 10px; }
-.product-gem { display: block; width: 52px; height: 65px; clip-path: polygon(50% 0, 100% 30%, 50% 100%, 0 30%); background: linear-gradient(115deg, #ddffff 0%, #43d6e8 30%, #7154fe 65%, #ce98ff 100%); filter: drop-shadow(0 0 10px #865fff); }
-.pack .product-gem { width: 66px; height: 58px; clip-path: polygon(0 15%, 42% 15%, 42% 0, 58% 0, 58% 15%, 100% 15%, 100% 35%, 92% 35%, 92% 100%, 8% 100%, 8% 35%, 0 35%); background: linear-gradient(110deg, #fff1c2, #ffd36b 50%, #ff863b); }
-.cosmetics .product-gem { background: linear-gradient(110deg, #ffd1ea, #f06fc0 50%, #9462ff); clip-path: polygon(20% 0, 40% 10%, 60% 10%, 80% 0, 100% 25%, 80% 45%, 70% 35%, 70% 100%, 30% 100%, 30% 35%, 20% 45%, 0 25%); width: 70px; }
-.pass .product-gem, .vip .product-gem { background: linear-gradient(100deg, #fff1c2, #ffd36b, #ff8a33); clip-path: polygon(0 20%, 25% 45%, 50% 0, 75% 45%, 100% 20%, 85% 100%, 15% 100%); width: 70px; height: 55px; }
 .terms { margin-top: 26px; }
 @media(max-width:850px) { .shop-layout { grid-template-columns: 1fr; } .account { position: static; order: -1; } }
 @media(max-width:440px) { .catalog .items { grid-template-columns: 1fr; } .shop-layout { gap: 16px; } }
 
 .coming-soon { display: inline-block; margin-top: 12px; border: 1px solid #9e83db; border-radius: 18px; padding: 5px 10px; font-size: .75rem; letter-spacing: .06em; color: #e4d8ff; background: #372455; }
-.menus .product-gem { width: 76px; height: 56px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 20%, 15% 20%, 15% 78%, 85% 78%, 85% 23%, 0 23%); background: linear-gradient(120deg, #bdfbff, #53c8ed, #975bff); }
-.powers .product-gem { clip-path: polygon(52% 0, 100% 0, 64% 38%, 100% 38%, 23% 100%, 43% 54%, 0 54%); background: linear-gradient(115deg, #fffcd0, #ffd862, #f18d36); }
-.time .product-gem { border-radius: 50%; clip-path: none; width: 64px; height: 64px; background: conic-gradient(#91fff0, #50addf, #aa78ff, #91fff0); box-shadow: inset 0 0 0 10px #1b123b, 0 0 20px #8760ff; }
 #checkout:disabled { cursor: not-allowed; opacity: .5; }
 
 #confirm-row:not([hidden]) { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0; font-size: .95rem; line-height: 1.45; cursor: pointer; }
@@ -53,3 +46,8 @@
 .shop-layout > *, .catalog .card { min-width: 0; }
 @media (max-width:850px) { .account { order: 0; scroll-margin-top: 16px; } .card { padding: 13px; } .product-art { height: 70px; } }
 #confirm-row[hidden] { display: none; }
+.catalog .product-art { height: clamp(126px, 12vw, 168px); border-radius: 14px; background: radial-gradient(ellipse at 50% 52%, #47357880, #1d153c22 72%); }
+.product-art img { width: 100%; height: 100%; min-height: 0; object-fit: contain; filter: drop-shadow(0 6px 7px #06051866); }
+#selected-preview { margin: 10px 0; text-align: center; }
+#selected-preview img { max-width: 100%; max-height: 200px; border-radius: 10px; }
+#selected-preview figcaption { font-size: .88rem; color: var(--muted); margin-top: 4px; }

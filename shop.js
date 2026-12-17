@@ -45,6 +45,39 @@
     text('checkout', delayed ? 'CHECK ORDER ABOVE' : 'CONTINUE TO STRIPE');
     $('logout').disabled = state.busy;
   }
+  var previews = {
+    gr_buyer_soundboard: ['soundboard', 'Soundboard panel', 'First page of sounds'],
+    gr_buyer_cosmetics: ['cosmetics', 'A sample of the included cosmetics', 'Collection samples'],
+    gr_buyer_badge_stick: ['badge_stick', 'Admin badge and mod stick', 'Cosmetics only. No staff permissions.'],
+    gr_buyer_badge: ['badge', 'Admin badge', 'Cosmetic only. No staff permissions.'],
+    gr_buyer_stick: ['stick', 'Mod stick', 'Cosmetic only. No moderation powers.'],
+    gr_buyer_custom_menu: ['custom_menu', 'Four custom quick slots', 'Example quick slots'],
+    gr_buyer_donator: ['donator', 'Donator Menu controls', 'Included mod controls'],
+    gr_buyer_mod_checker: ['mod_checker', 'Mod Checker room list', 'Example players'],
+    gr_buyer_view_hz: ['view_hz', 'View Hz player label', 'Example player statistics'],
+    gr_buyer_thor: ['thor', 'Thor hammer', 'In-game hammer'],
+    gr_buyer_captain: ['captain', 'Captain America shield', 'In-game shield'],
+    gr_buyer_mod_hour: ['mod_hour', 'One hour of online mod time', 'Timed access, no physical item']
+  };
+  function preview(item, detailed) {
+    if (!item || !Object.prototype.hasOwnProperty.call(previews, item.sku)) return null;
+    var data = previews[item.sku], img = document.createElement('img');
+    var panel = detailed && ['soundboard', 'custom_menu', 'donator', 'mod_checker', 'view_hz'].indexOf(data[0]) >= 0;
+    img.src = 'previews/' + data[0] + (panel ? '-panel' : '') + '.webp';
+    img.alt = detailed ? data[1] : '';
+    img.decoding = 'async';
+    img.addEventListener('error', function () { img.hidden = true; });
+    return img;
+  }
+  function showPick(item) {
+    var box = $('selected-preview'), image = preview(item, true);
+    box.replaceChildren();
+    box.hidden = !image;
+    if (!image) return;
+    var caption = document.createElement('figcaption');
+    caption.textContent = previews[item.sku][2];
+    box.append(image, caption);
+  }
   function render() {
     var root = $('items');
     root.replaceChildren();
@@ -56,7 +89,7 @@
       card.className = 'card';
       card.setAttribute('aria-pressed', String(Boolean(state.selected && state.selected.sku === item.sku)));
       var art = document.createElement('span'); art.className = 'product-art ' + item.tag; art.setAttribute('aria-hidden', 'true');
-      var gem = document.createElement('span'); gem.className = 'product-gem'; art.appendChild(gem);
+      var image = preview(item, false); if (image) art.appendChild(image);
       var kind = document.createElement('span'); kind.className = 'kind'; kind.textContent = categories[item.tag] || 'EXTRA';
       var title = document.createElement('span'); title.className = 'product-title'; title.textContent = item.title;
       var description = document.createElement('span'); description.className = 'blurb'; description.textContent = item.blurb;
@@ -66,7 +99,7 @@
       card.addEventListener('click', function () {
         if (state.busy) return;
         if (!state.selected || state.selected.sku !== item.sku) { state.key = ''; $('confirm-player').checked = false; }
-        state.selected = item; text('selected-title', item.title); text('selected-price', item.price); text('checkout-message', item.available === false ? item.message : state.account ? '' : 'Select your player ID to buy this item.');
+        state.selected = item; showPick(item); text('selected-title', item.title); text('selected-price', item.price); text('checkout-message', item.available === false ? item.message : state.account ? '' : 'Select your player ID to buy this item.');
         remember(); account();
         Array.from(root.children).forEach(function (node) { node.setAttribute('aria-pressed', String(node === card)); });
         if (window.matchMedia('(max-width:850px)').matches) $('account-title').parentElement.scrollIntoView({ block: 'start' });
@@ -85,6 +118,7 @@
   }
   function pickOffer(sku) {
     state.selected = state.items.find(function (item) { return item.sku === sku; }) || null;
+    showPick(state.selected);
     text('selected-title', state.selected ? state.selected.title : 'Choose an item from the shop.');
     text('selected-price', state.selected ? state.selected.price : '');
     text('checkout-message', state.selected && state.selected.available === false ? state.selected.message : '');

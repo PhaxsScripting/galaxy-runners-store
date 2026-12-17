@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="site.css">
 <script src="sky.js" defer></script>
 <script src="config.js" defer></script>
-<script src="shop.js?v=3" defer></script>
-<link rel="stylesheet" href="shop.css?v=3">
+<script src="shop.js?v=4" defer></script>
+<link rel="stylesheet" href="shop.css?v=4">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -65,7 +65,7 @@
       </div>
       <div id="linked" hidden><p class="who-label">PURCHASES GO TO</p><p id="account-name" class="who-name"></p><p id="account-id" class="account-id"></p><button id="logout" class="link" type="button">CHANGE PLAYER ID</button></div>
       <p id="account-message" class="msg" role="status" aria-live="polite"></p>
-      <div class="selection"><h3>YOUR PICK</h3><p id="selected-title">Choose an item from the shop.</p><p id="selected-price" class="selected-price"></p><p class="hint">Any applicable tax is shown at checkout.</p><label id="confirm-row" hidden><input type="checkbox" id="confirm-player"><span id="confirm-text"></span></label><button id="checkout" class="btn good" type="button" disabled>CONTINUE TO STRIPE</button><p id="checkout-message" class="msg" role="status" aria-live="polite"></p></div>
+      <div class="selection"><h3>YOUR PICK</h3><figure id="selected-preview" hidden></figure><p id="selected-title">Choose an item from the shop.</p><p id="selected-price" class="selected-price"></p><p class="hint">Any applicable tax is shown at checkout.</p><label id="confirm-row" hidden><input type="checkbox" id="confirm-player"><span id="confirm-text"></span></label><button id="checkout" class="btn good" type="button" disabled>CONTINUE TO STRIPE</button><p id="checkout-message" class="msg" role="status" aria-live="polite"></p></div>
       <p class="fine">Payment details stay on Stripe's checkout. Confirm the item and total there. Your rewards are delivered after payment is verified.</p>
     </aside>
   </div>
