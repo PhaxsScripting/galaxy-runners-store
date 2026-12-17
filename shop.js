@@ -92,7 +92,7 @@
       var image = preview(item, false); if (image) art.appendChild(image);
       var kind = document.createElement('span'); kind.className = 'kind'; kind.textContent = categories[item.tag] || 'EXTRA';
       var title = document.createElement('span'); title.className = 'product-title'; title.textContent = item.title;
-      var description = document.createElement('span'); description.className = 'blurb'; description.textContent = item.blurb;
+      var description = document.createElement('span'); description.className = 'blurb'; description.textContent = item.sku === 'gr_buyer_soundboard' && item.blurb.startsWith('Play 11 sounds') ? '11 sounds now. 100+ sounds in the next update, including arcade effects, boings and thunder. Nearby players can hear them.' : item.blurb;
       var price = document.createElement('span'); price.className = 'price'; price.textContent = item.price;
       card.append(art, kind, title, description, price);
       if (item.available === false) { var coming = document.createElement('span'); coming.className = 'coming-soon'; coming.textContent = 'COMING SOON'; card.appendChild(coming); }
