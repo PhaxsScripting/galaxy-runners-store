@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   var api = String((window.GR_STORE || {}).api || '').replace(/\/+$/, '');
-  var state = { token: '', account: null, items: [], selected: null, open: false, category: 'all', key: '', busy: false, order: '', generation: 0, incomingSku: '' };
+  var state = { gift: false, gifts: false, token: '', account: null, items: [], selected: null, open: false, category: 'all', key: '', busy: false, order: '', generation: 0, incomingSku: '' };
   var poll, attempt = 0, checking = false, orderVersion = 0, waitingSku = '', cancelled = false;
   function clearOrder() {
     clearTimeout(poll); attempt = 0; checking = false; orderVersion++; waitingSku = ''; cancelled = false;
@@ -9,11 +9,11 @@
     $('check-order').hidden = false; text('order-product', ''); text('order-message', '');
     $('confirm-player').checked = false;
   }
-  var categories = { all: 'ALL', cosmetics: 'COSMETICS', menus: 'MENUS', powers: 'POWERS', time: 'MOD TIME' };
+  var categories = { all: 'ALL', cosmetics: 'COSMETICS', menus: 'MENUS', powers: 'POWERS', time: 'MOD TIME', plus: 'GALAXY+' };
   function $(id) { return document.getElementById(id); }
   function text(id, value) { $(id).textContent = value || ''; }
   function remember() {
-    try { sessionStorage.setItem('gr-shop', JSON.stringify({ token: state.token, order: state.order, key: state.key, sku: state.selected && state.selected.sku })); } catch (err) {}
+    try { sessionStorage.setItem('gr-shop', JSON.stringify({ gift: state.gift, token: state.token, order: state.order, key: state.key, sku: state.selected && state.selected.sku })); } catch (err) {}
   }
   async function call(path, body) {
     var requestGeneration = state.generation;
@@ -23,7 +23,7 @@
       var response = await fetch(api + '/v1/shop/' + path, { method: body ? 'POST' : 'GET', cache: 'no-store', credentials: 'omit', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined, signal: controller.signal });
       var data = await response.json();
       if (!response.ok || !data || data.ok === false) {
-        if (response.status === 401 && requestGeneration === state.generation && body && body.token === state.token) { state.token = ''; state.account = null; remember(); account(); }
+        if (response.status === 401 && requestGeneration === state.generation && body && body.token === state.token) { state.token = ''; state.account = null; remember(); render(); account(); }
         throw Object.assign(new Error(data && typeof data.error === 'string' && data.error.length < 180 ? data.error : 'The shop could not finish that request. Try again.'), { status: response.status });
       }
       return data;
@@ -32,7 +32,39 @@
       throw err;
     } finally { clearTimeout(timer); }
   }
+  function amount(item) {
+    var offer = state.account && state.account.prices && state.account.prices[item.sku];
+    return Number.isSafeInteger(offer) && offer > 0 && offer < item.amount ? offer : item.amount;
+  }
+  function displayPrice(item) {
+    return amount(item) < item.amount ? '$' + (amount(item) / 100).toFixed(2) + ' with Galaxy+' : item.price;
+  }
+  function setMode(gift) {
+    if (state.busy || checking || !state.gifts || state.gift === gift || waitingSku) return;
+    state.generation++;
+    state.gift = gift;
+    state.key = ''; state.account = null; state.token = '';
+    $('player-id').value = ''; $('request-button').disabled = false;
+    clearOrder(); text('account-message', ''); text('checkout-message', '');
+    remember(); render(); account(); $('player-id').focus();
+  }
+  $('self').addEventListener('click', function () { setMode(false); });
+  $('friend').addEventListener('click', function () { setMode(true); });
   function account() {
+    $('send-mode').hidden = !state.gifts;
+    $('self').setAttribute('aria-pressed', String(!state.gift));
+    $('friend').setAttribute('aria-pressed', String(state.gift));
+    $('self').disabled = $('friend').disabled = Boolean(state.busy || checking || waitingSku);
+    $('gift-info').hidden = !state.gift;
+    text('account-title', state.gift ? 'CHOOSE A FRIEND' : 'CHOOSE A PLAYER');
+    $('player-id').placeholder = state.gift ? "Friend's player ID" : 'Your in-game player ID';
+    if (state.selected) text('selected-price', displayPrice(state.selected));
+    var membership = state.selected && state.selected.tag === 'plus';
+    var permanent = state.selected && ['gr_buyer_nametags','gr_buyer_entrances'].includes(state.selected.sku);
+    $('terms-note').hidden = !(membership || permanent || state.gift);
+    text('terms-note', membership ? 'Prepaid access starts at delivery or after the current term. No automatic renewal. Your monthly charms stay unlocked. Voice is sold separately.' : permanent ? 'Permanent access. Galaxy+ already includes this feature while active.' : 'Gifts are delivered to the confirmed player. View them under Extras, then Studio in build 70 or later.');
+    $('savings').hidden = !(state.selected && amount(state.selected) < state.selected.amount);
+    text('savings', 'This player gets 10% off with Galaxy+.');
     $('linked').hidden = !state.account;
     $('link-step').hidden = Boolean(state.account);
     text('account-name', state.account && state.account.name);
@@ -40,12 +72,19 @@
     var ready = state.open && state.account && state.selected && state.selected.available !== false;
     var delayed = ready && waitingSku === state.selected.sku;
     $('confirm-row').hidden = !ready || delayed;
-    text('confirm-text', ready ? 'Send ' + state.selected.title + ' to ' + state.account.name + ' (' + state.account.playfabId + ').' : '');
+    text('confirm-text', ready ? (state.gift ? 'Gift ' : 'Send ') + state.selected.title + ' to ' + state.account.name + ' (' + state.account.playfabId + ').' : '');
     $('checkout').disabled = !ready || delayed || !$('confirm-player').checked || state.busy || checking;
     text('checkout', !state.open ? 'CHECKOUT CLOSED' : delayed ? 'CHECK ORDER ABOVE' : 'CONTINUE TO STRIPE');
     $('logout').disabled = state.busy;
   }
   var previews = {
+    gr_buyer_voice: ['voice', 'Microphone and waveform', 'Permanent voice presets and pitch controls'],
+    gr_buyer_nametags: ['nametags', 'Animated name card', 'Permanent name effects'],
+    gr_buyer_entrances: ['entrances', 'Orbit portal', 'Permanent lobby effects'],
+    gr_buyer_studio: ['studio', 'Studio collection', 'All three permanent upgrades'],
+    gr_buyer_plus_1: ['plus', 'Galaxy+ star', 'One prepaid month. No auto renewal.'],
+    gr_buyer_plus_3: ['plus', 'Galaxy+ star', 'Three prepaid months. No auto renewal.'],
+    gr_buyer_plus_12: ['plus', 'Galaxy+ star', 'Twelve prepaid months. No auto renewal.'],
     gr_buyer_soundboard: ['soundboard', 'Soundboard panel', 'First page of sounds'],
     gr_buyer_cosmetics: ['cosmetics', 'A sample of the included cosmetics', 'Collection samples'],
     gr_buyer_badge_stick: ['badge_stick', 'Admin badge and mod stick', 'Cosmetics only. No staff permissions.'],
@@ -63,7 +102,7 @@
     if (!item || !Object.prototype.hasOwnProperty.call(previews, item.sku)) return null;
     var data = previews[item.sku], img = document.createElement('img');
     var panel = detailed && ['soundboard', 'custom_menu', 'donator', 'mod_checker', 'view_hz'].indexOf(data[0]) >= 0;
-    img.src = 'previews/' + data[0] + (panel ? '-panel' : '') + '.webp';
+    img.src = ['plus','studio','nametags','voice','entrances'].includes(data[0]) ? 'previews/' + data[0] + '.svg' : 'previews/' + data[0] + (panel ? '-panel' : '') + '.webp';
     img.alt = detailed ? data[1] : '';
     img.decoding = 'async';
     img.addEventListener('error', function () { img.hidden = true; });
@@ -93,7 +132,7 @@
       var kind = document.createElement('span'); kind.className = 'kind'; kind.textContent = categories[item.tag] || 'EXTRA';
       var title = document.createElement('span'); title.className = 'product-title'; title.textContent = item.title;
       var description = document.createElement('span'); description.className = 'blurb'; description.textContent = item.sku === 'gr_buyer_soundboard' && item.blurb.startsWith('Play 11 sounds') ? '11 sounds now. 100+ sounds in the next update, including arcade effects, boings and thunder. Nearby players can hear them.' : item.blurb;
-      var price = document.createElement('span'); price.className = 'price'; price.textContent = item.price;
+      var price = document.createElement('span'); price.className = 'price'; price.textContent = displayPrice(item);
       card.append(art, kind, title, description, price);
       if (item.available === false) { var coming = document.createElement('span'); coming.className = 'coming-soon'; coming.textContent = 'COMING SOON'; card.appendChild(coming); }
       card.addEventListener('click', function () {
@@ -127,7 +166,7 @@
     var incoming = new URLSearchParams(location.hash.slice(1));
     if (!incoming.has('id') && !incoming.has('sku')) return false;
     state.incomingSku = incoming.get('sku') || '';
-    state.generation++; state.key = ''; state.busy = false; clearOrder();
+    state.gift = false; state.generation++; state.key = ''; state.busy = false; clearOrder();
     if (incoming.has('id')) {
       var id = (incoming.get('id') || '').trim().toUpperCase();
       state.token = ''; state.account = null; state.order = '';
@@ -188,7 +227,7 @@
     try {
       var data = await call('recipient', { id: $('player-id').value });
       if (generation !== state.generation) return;
-      clearOrder(); state.token = data.token; state.account = data.account; state.key = ''; state.order = ''; remember(); account();
+      clearOrder(); state.token = data.token; state.account = data.account; state.key = ''; state.order = ''; remember(); render(); account();
       text('account-message', (data.correctedZero ? 'Changed O to 0 (zero). ' : '') + 'Player ID linked for one hour. Check the name and ID above before buying.');
     } catch (err) { if (generation === state.generation) text('account-message', err.message); }
     finally { if (generation === state.generation) $('request-button').disabled = false; }
@@ -199,7 +238,7 @@
     state.generation++; generation = state.generation; clearOrder(); state.busy = true; account();
     try { await call('logout', { token: state.token }); } catch (err) { if (generation === state.generation) { state.busy = false; account(); text('account-message', err.message); } return; }
     if (generation !== state.generation) return;
-    state.busy = false; state.token = ''; state.account = null; state.key = ''; remember(); account(); text('account-message', 'This browser is unlinked.');
+    state.busy = false; state.token = ''; state.account = null; state.key = ''; remember(); render(); account(); text('account-message', 'This browser is unlinked.');
   });
   $('checkout').addEventListener('click', async function () {
     if ($('checkout').disabled || !$('confirm-player').checked || state.busy || !state.account || !state.selected || state.selected.available === false || !state.open) return;
@@ -208,7 +247,7 @@
     if (!state.key) state.key = crypto.randomUUID();
     remember();
     try {
-      var data = await call('checkout', { token: state.token, sku: state.selected.sku, key: state.key });
+      var data = await call('checkout', { token: state.token, sku: state.selected.sku, key: state.key, gift: state.gift, expectedAmount: amount(state.selected) });
       if (generation !== state.generation) return;
       if (!/^GR[0-9A-F]{20}$/.test(data.orderId)) throw new Error('Unable to confirm the order ID.');
       clearOrder(); state.order = data.orderId; remember();
@@ -230,14 +269,14 @@
     if (state.order && !cancelled && saved && state.order === saved.order) waitingSku = saved.sku || '';
     history.replaceState(null, '', location.pathname);
     try {
-      var data = await call('status'); state.open = data.open === true && data.mode === 'live'; state.items = (Array.isArray(data.items) ? data.items : []).concat(Array.isArray(data.upcoming) ? data.upcoming : []);
+      var data = await call('status?catalog=2'); state.gifts = data.gifts === true; state.gift = Boolean(state.gifts && saved && saved.gift); state.open = data.open === true && data.mode === 'live'; state.items = (Array.isArray(data.items) ? data.items : []).concat(Array.isArray(data.upcoming) ? data.upcoming : []);
       text('shop-status', data.mode === 'test' ? 'TEST SHOP: no real payments. Test purchases are limited to staff accounts.' : data.message || 'Select your player ID, choose an item, then pay securely with Stripe.');
       if (!state.open && data.mode === 'live') text('shop-status', 'Browse the collection. Checkout is closed while we verify in-game delivery.');
       filters(); render();
       var pickSku = state.incomingSku || state.generation === 0 && saved && saved.sku;
       if (pickSku) { pickOffer(pickSku); render(); }
       if (state.token) { var requestedToken = state.token, generation = state.generation; var linked = await call('account', { token: requestedToken }); if (generation === state.generation && requestedToken === state.token) state.account = linked.account; }
-      account(); await checkOrder();
+      render(); account(); await checkOrder();
     } catch (err) { text('shop-status', err.message); account(); if (state.order) await checkOrder(); }
   })();
 })();

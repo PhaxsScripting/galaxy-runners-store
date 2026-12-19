@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="site.css">
 <script src="sky.js" defer></script>
 <script src="config.js" defer></script>
-<script src="shop.js?v=6" defer></script>
-<link rel="stylesheet" href="shop.css?v=4">
+<script src="shop.js?v=7" defer></script>
+<link rel="stylesheet" href="shop.css?v=5">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -58,6 +58,13 @@
     </section>
     <aside class="panel account" aria-labelledby="account-title">
       <h2 id="account-title">CHOOSE A PLAYER</h2>
+      <div id="send-mode" hidden>
+        <div class="recipient-mode" role="group" aria-label="Who is this for?">
+          <button id="self" type="button" aria-pressed="true">Buy for myself</button>
+          <button id="friend" type="button" aria-pressed="false">Gift to a friend</button>
+        </div>
+        <p id="gift-info" class="hint" hidden>Enter your friend's player ID. Gifts go straight to their game account. Your name and payment details stay private.</p>
+      </div>
       <div id="link-step">
         <p>Enter PLAYERID from the game computer's SUPPORT screen. That's all you need to select your player.</p>
         <form id="request-form"><label for="player-id">Player ID</label><input id="player-id" type="text" maxlength="20" placeholder="Your in-game player ID" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="zero-note" required><p id="zero-note" class="hint"><b>0 is the number zero, not the letter O.</b> Player IDs only use 0 to 9 and A to F. Any O you type will be changed to 0.</p><button id="request-button" class="btn" type="submit">CHECK PLAYER ID</button></form>
@@ -65,11 +72,12 @@
       </div>
       <div id="linked" hidden><p class="who-label">PURCHASES GO TO</p><p id="account-name" class="who-name"></p><p id="account-id" class="account-id"></p><button id="logout" class="link" type="button">CHANGE PLAYER ID</button></div>
       <p id="account-message" class="msg" role="status" aria-live="polite"></p>
-      <div class="selection"><h3>YOUR PICK</h3><figure id="selected-preview" hidden></figure><p id="selected-title">Choose an item from the shop.</p><p id="selected-price" class="selected-price"></p><p class="hint">Any applicable tax is shown at checkout.</p><label id="confirm-row" hidden><input type="checkbox" id="confirm-player"><span id="confirm-text"></span></label><button id="checkout" class="btn good" type="button" disabled>CONTINUE TO STRIPE</button><p id="checkout-message" class="msg" role="status" aria-live="polite"></p></div>
+      <p id="terms-note" class="hint" hidden></p>
+      <p id="savings" class="hint" hidden></p><div class="selection"><h3>YOUR PICK</h3><figure id="selected-preview" hidden></figure><p id="selected-title">Choose an item from the shop.</p><p id="selected-price" class="selected-price"></p><p class="hint">Any applicable tax is shown at checkout.</p><label id="confirm-row" hidden><input type="checkbox" id="confirm-player"><span id="confirm-text"></span></label><button id="checkout" class="btn good" type="button" disabled>CONTINUE TO STRIPE</button><p id="checkout-message" class="msg" role="status" aria-live="polite"></p></div>
       <p class="fine">Payment details stay on Stripe's checkout. Confirm the item and total there. Your rewards are delivered after payment is verified.</p>
     </aside>
   </div>
-  <section class="panel terms" aria-labelledby="h-terms"><h2 id="h-terms">BEFORE YOU BUY</h2><ul><li>For menus, powers and mod time, open Galaxy Runners build 67 or later on the receiving account before buying.</li><li>These are digital items for the linked Galaxy Runners account. Check the player name and ID before paying.</li><li>Already bought it? Use your order ID when contacting support. A paid order can take a few minutes to arrive. You can close the tab after payment.</li><li>Players under 18 need a parent's permission to buy.</li></ul><p><a class="link" href="terms.html">Terms</a> and <a class="link" href="privacy.html">privacy policy</a></p></section>
+  <section class="panel terms" aria-labelledby="h-terms"><h2 id="h-terms">BEFORE YOU BUY</h2><ul><li>Open the latest game on the receiving account before buying. Galaxy+, voice, nametags, entrances and the Studio collection need build 70 or later.</li><li>These are digital items for the linked Galaxy Runners account. Check the player name and ID before paying.</li><li>Already bought it? Use your order ID when contacting support. A paid order can take a few minutes to arrive. You can close the tab after payment.</li><li>Players under 18 need a parent's permission to buy.</li></ul><p><a class="link" href="terms.html">Terms</a> and <a class="link" href="privacy.html">privacy policy</a></p></section>
 </main>
 
 <footer>Galaxy Runners by Ph4x. Payments through Stripe.<br><a href="support.html">Support</a> <a href="privacy.html">Privacy</a> <a href="terms.html">Terms</a> <a href="https://discord.gg/sdx9BG4Rkd" rel="noopener">Discord</a></footer>

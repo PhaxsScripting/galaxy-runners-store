@@ -51,3 +51,8 @@
 #selected-preview { margin: 10px 0; text-align: center; }
 #selected-preview img { max-width: 100%; max-height: 200px; border-radius: 10px; }
 #selected-preview figcaption { font-size: .88rem; color: var(--muted); margin-top: 4px; }
+.recipient-mode { display:grid; grid-template-columns:1fr 1fr; gap:5px; padding:5px; border:1px solid #644699; border-radius:16px; background:#0c0920; margin:12px 0; }
+.recipient-mode button { border:0; border-radius:11px; min-height:48px; background:transparent; color:#c6bbe6; font:inherit; font-weight:700; cursor:pointer; }
+.recipient-mode [aria-pressed="true"] { background:linear-gradient(115deg,#69ebff,#b99aff); color:#14102b; }
+.recipient-mode button:focus-visible { outline:3px solid #ffcf60; }
+#savings { color:#76f8cd; }
