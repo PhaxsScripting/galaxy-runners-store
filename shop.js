@@ -32,7 +32,20 @@
       throw err;
     } finally { clearTimeout(timer); }
   }
+  function creditedTotal(item) {
+    var credit = state.account && state.account.storeCredit;
+    return item.available !== false && credit === 200 && item.amount >= 300 ? item.amount - credit : item.amount;
+  }
   function account() {
+    var credit = state.account && state.account.storeCredit === 200;
+    var reserved = state.account && state.account.creditPending;
+    $('store-credit').hidden = !(credit || reserved);
+    text('store-credit', reserved ? 'Your $2.00 credit is reserved. Return to the original checkout or wait up to 45 minutes and refresh.' :
+      credit ? '$2.00 credit applies to your next purchase for this player.' : '');
+    if (state.selected) {
+      var total = creditedTotal(state.selected);
+      text('selected-price', total < state.selected.amount ? '$' + (total / 100).toFixed(2) : state.selected.price);
+    }
     $('linked').hidden = !state.account;
     $('link-step').hidden = Boolean(state.account);
     text('account-name', state.account && state.account.name);
@@ -160,6 +173,10 @@
       if (!current()) return;
       if (data.orderId !== order || typeof data.sku !== 'string') throw new Error('Order details could not be confirmed.');
       var pending = ['pending', 'paid', 'creating', 'refunding'].includes(data.status);
+      if (data.creditCents === 200) {
+        state.account.creditPending = data.status === 'pending' || data.status === 'creating';
+        state.account.storeCredit = state.account.creditPending || data.status === 'expired' ? 200 : 0;
+      }
       $('order-box').dataset.state = data.status;
       text('order-product', data.title + ' • ' + data.price + ' USD • ' + state.account.playfabId);
       text('order-message', cancelled && data.status === 'pending' ? 'You left checkout. If you did not pay, you can return to Stripe to finish.' : data.status === 'paid' ? 'Payment received. Delivering your item now. Please do not buy it again.' : data.message);
@@ -208,7 +225,7 @@
     if (!state.key) state.key = crypto.randomUUID();
     remember();
     try {
-      var data = await call('checkout', { token: state.token, sku: state.selected.sku, key: state.key });
+      var data = await call('checkout', { token: state.token, sku: state.selected.sku, key: state.key, expectedAmount: creditedTotal(state.selected) });
       if (generation !== state.generation) return;
       if (!/^GR[0-9A-F]{20}$/.test(data.orderId)) throw new Error('Unable to confirm the order ID.');
       clearOrder(); state.order = data.orderId; remember();
