@@ -32,16 +32,23 @@
       throw err;
     } finally { clearTimeout(timer); }
   }
+  function storeCredit() {
+    var value = state.account && state.account.storeCredit;
+    return Number.isSafeInteger(value) && value > 0 ? value : 0;
+  }
   function creditedTotal(item) {
-    var credit = state.account && state.account.storeCredit;
-    return item.available !== false && credit === 200 && item.amount >= 300 ? item.amount - credit : item.amount;
+    var credit = storeCredit();
+    return item.available !== false && item.amount >= credit + 100 ? item.amount - credit : item.amount;
   }
   function account() {
-    var credit = state.account && state.account.storeCredit === 200;
+    var credit = storeCredit();
     var reserved = state.account && state.account.creditPending;
-    $('store-credit').hidden = !(credit || reserved);
-    text('store-credit', reserved ? 'Your $2.00 credit is reserved. Return to the original checkout or wait up to 45 minutes and refresh.' :
-      credit ? '$2.00 credit applies to your next purchase for this player.' : '');
+    var tooSmall = credit && state.selected && state.selected.amount < credit + 100;
+    var label = '$' + (credit / 100).toFixed(2);
+    $('store-credit').hidden = !credit;
+    text('store-credit', reserved ? 'Your ' + label + ' credit is reserved. Return to the original checkout or wait for it to expire.' :
+      tooSmall ? 'To use your ' + label + ' credit, choose an item priced at least $' + ((credit + 100) / 100).toFixed(2) + '.' :
+      credit ? label + ' credit applies once to this player’s next purchase.' : '');
     if (state.selected) {
       var total = creditedTotal(state.selected);
       text('selected-price', total < state.selected.amount ? '$' + (total / 100).toFixed(2) : state.selected.price);
@@ -50,12 +57,12 @@
     $('link-step').hidden = Boolean(state.account);
     text('account-name', state.account && state.account.name);
     text('account-id', state.account && state.account.playfabId);
-    var ready = state.open && state.account && state.selected && state.selected.available !== false;
+    var ready = state.open && state.account && state.selected && !tooSmall && state.selected.available !== false;
     var delayed = ready && waitingSku === state.selected.sku;
     $('confirm-row').hidden = !ready || delayed;
     text('confirm-text', ready ? 'Send ' + state.selected.title + ' to ' + state.account.name + ' (' + state.account.playfabId + ').' : '');
     $('checkout').disabled = !ready || delayed || !$('confirm-player').checked || state.busy || checking;
-    text('checkout', !state.open ? 'CHECKOUT CLOSED' : delayed ? 'CHECK ORDER ABOVE' : 'CONTINUE TO STRIPE');
+    text('checkout', !state.open ? 'CHECKOUT CLOSED' : tooSmall ? 'CHOOSE ANOTHER ITEM' : delayed ? 'CHECK ORDER ABOVE' : 'CONTINUE TO STRIPE');
     $('logout').disabled = state.busy;
   }
   var previews = {
@@ -173,9 +180,11 @@
       if (!current()) return;
       if (data.orderId !== order || typeof data.sku !== 'string') throw new Error('Order details could not be confirmed.');
       var pending = ['pending', 'paid', 'creating', 'refunding'].includes(data.status);
-      if (data.creditCents === 200) {
-        state.account.creditPending = data.status === 'pending' || data.status === 'creating';
-        state.account.storeCredit = state.account.creditPending || data.status === 'expired' ? 200 : 0;
+      if (data.creditCents && state.account.creditPending && !['pending', 'creating'].includes(data.status)) {
+        var updated = await call('account', { token: state.token });
+        if (!current()) return;
+        state.account = updated.account;
+        $('confirm-player').checked = false;
       }
       $('order-box').dataset.state = data.status;
       text('order-product', data.title + ' • ' + data.price + ' USD • ' + state.account.playfabId);
