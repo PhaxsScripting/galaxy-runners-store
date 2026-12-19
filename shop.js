@@ -62,7 +62,7 @@
     var membership = state.selected && state.selected.tag === 'plus';
     var permanent = state.selected && ['gr_buyer_nametags','gr_buyer_entrances'].includes(state.selected.sku);
     $('terms-note').hidden = !(membership || permanent || state.gift);
-    text('terms-note', membership ? 'Prepaid access starts at delivery or after the current term. No automatic renewal. Your monthly charms stay unlocked. Voice is sold separately.' : permanent ? 'Permanent access. Galaxy+ already includes this feature while active.' : 'Gifts are delivered to the confirmed player. View them under Extras, then Studio in build 70 or later.');
+    text('terms-note', membership ? 'Prepaid access starts at delivery or after the current term. No automatic renewal. Earned charms stay unlocked. Auto wears the monthly pick while your membership is active. Voice is sold separately.' : permanent ? 'Permanent access. Galaxy+ already includes this feature while active.' : 'Gifts are delivered to the confirmed player. View them under Extras, then Studio in build 70 or later.');
     $('savings').hidden = !(state.selected && amount(state.selected) < state.selected.amount);
     text('savings', 'This player gets 10% off with Galaxy+.');
     $('linked').hidden = !state.account;
