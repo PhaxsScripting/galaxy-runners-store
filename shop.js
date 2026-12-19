@@ -32,12 +32,16 @@
       throw err;
     } finally { clearTimeout(timer); }
   }
-  function amount(item) {
+  function memberPrice(item) {
     var offer = state.account && state.account.prices && state.account.prices[item.sku];
     return Number.isSafeInteger(offer) && offer > 0 && offer < item.amount ? offer : item.amount;
   }
+  function amount(item) {
+    var total = memberPrice(item);
+    return item.available !== false && state.account && state.account.storeCredit === 200 && total >= 300 ? total - 200 : total;
+  }
   function displayPrice(item) {
-    return amount(item) < item.amount ? '$' + (amount(item) / 100).toFixed(2) + ' with Galaxy+' : item.price;
+    return amount(item) < item.amount ? '$' + (amount(item) / 100).toFixed(2) + (memberPrice(item) < item.amount ? ' with Galaxy+' : '') : item.price;
   }
   function setMode(gift) {
     if (state.busy || checking || !state.gifts || state.gift === gift || waitingSku) return;
@@ -63,8 +67,13 @@
     var permanent = state.selected && ['gr_buyer_nametags','gr_buyer_entrances'].includes(state.selected.sku);
     $('terms-note').hidden = !(membership || permanent || state.gift);
     text('terms-note', membership ? 'Prepaid access starts at delivery or after the current term. No automatic renewal. Earned charms stay unlocked. Auto wears the monthly pick while your membership is active. Voice is sold separately.' : permanent ? 'Permanent access. Galaxy+ already includes this feature while active.' : 'Gifts are delivered to the confirmed player. View them under Extras, then Studio in build 70 or later.');
-    $('savings').hidden = !(state.selected && amount(state.selected) < state.selected.amount);
+    $('savings').hidden = !(state.selected && memberPrice(state.selected) < state.selected.amount);
     text('savings', 'This player gets 10% off with Galaxy+.');
+    var credit = state.account && state.account.storeCredit === 200;
+    var reserved = state.account && state.account.creditPending;
+    $('store-credit').hidden = !(credit || reserved);
+    text('store-credit', reserved ? 'Your $2.00 credit is reserved. Return to the original checkout or wait up to 45 minutes and refresh.' :
+      credit ? '$2.00 credit applies to your next purchase for this player.' : '');
     $('linked').hidden = !state.account;
     $('link-step').hidden = Boolean(state.account);
     text('account-name', state.account && state.account.name);
@@ -199,6 +208,10 @@
       if (!current()) return;
       if (data.orderId !== order || typeof data.sku !== 'string') throw new Error('Order details could not be confirmed.');
       var pending = ['pending', 'paid', 'creating', 'refunding'].includes(data.status);
+      if (data.creditCents === 200) {
+        state.account.creditPending = data.status === 'pending' || data.status === 'creating';
+        state.account.storeCredit = state.account.creditPending || data.status === 'expired' ? 200 : 0;
+      }
       $('order-box').dataset.state = data.status;
       text('order-product', data.title + ' • ' + data.price + ' USD • ' + state.account.playfabId);
       text('order-message', cancelled && data.status === 'pending' ? 'You left checkout. If you did not pay, you can return to Stripe to finish.' : data.status === 'paid' ? 'Payment received. Delivering your item now. Please do not buy it again.' : data.message);
