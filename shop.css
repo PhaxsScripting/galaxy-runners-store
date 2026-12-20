@@ -86,6 +86,10 @@
 .preview-steps button { background: #201939; color: var(--cyan); border: 1px solid #584392; border-radius: 10px; min-height: 44px; flex: 1; max-width: 100px; padding: 6px; font: inherit; font-weight: 700; cursor: pointer; }
 .preview-steps button:hover, .preview-steps button:focus-visible { border-color: var(--cyan); color: white; }
 .product-art img { border-radius: 10px; }
+.product-art.watch-bundle { grid-template: 1fr / 1fr; overflow: hidden; }
+.watch-bundle img { grid-area: 1 / 1; width: 75%; height: 74%; }
+.watch-bundle img:first-child { justify-self: start; align-self: start; transform: rotate(-5deg); }
+.watch-bundle img:last-child { justify-self: end; align-self: end; transform: rotate(5deg); }
 
 .cart-actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:12px }
 .cart-actions .btn { flex:1; min-width:146px; font-size:.94rem; background:#5731ab; border:1px solid #ac91ff; padding:12px }

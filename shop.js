@@ -63,6 +63,13 @@
     text('checkout-message','');
     remember(); render(); account();
   }
+  function combineWatching(list) {
+    var offer = findItem('gr_buyer_player_watching');
+    if (!offer) return list;
+    var keys = [offer.sku, 'gr_buyer_view_hz', 'gr_buyer_mod_checker'];
+    if (list.filter(i => keys.includes(i.sku)).length < 2) return list;
+    return list.filter(i => !keys.includes(i.sku)).concat(offer);
+  }
   function addItem() {
     var item = state.selected;
     if (!item || item.available === false || cart.includes(item)) return;
@@ -74,6 +81,11 @@
       if (!set) return text('cart-note', 'Choose only one badge or stick offer.');
       list = list.filter(i => !['gr_buyer_badge','gr_buyer_stick','gr_buyer_badge_stick'].includes(i.sku)).concat(set);
       note = 'Combined into the best available badge and stick price.';
+    }
+    var combined = combineWatching(list);
+    if (combined !== list) {
+      list = combined;
+      note = 'Player Watching includes both View Hz and Mod Checker. You pay for the bundle once.';
     }
     var studioSet = findItem('gr_buyer_studio');
     if (!has('studio') && studioSet && ['voice','nametags','entrances'].every(has)) {
@@ -184,6 +196,7 @@
     gr_buyer_stick: ['stick', 'Mod stick', 'Cosmetic only. No moderation powers.'],
     gr_buyer_custom_menu: ['custom_menu', 'Custom menu shortcut slots', 'Example quick slots'],
     gr_buyer_donator: ['donator', 'Donator Menu controls', 'Rig and movement toggles'],
+    gr_buyer_player_watching: ['mod_checker-detail', 'Mod Checker room list', 'Mod Checker · Example room'],
     gr_buyer_mod_checker: ['mod_checker', 'Room list in Mod Checker', 'Example players'],
     gr_buyer_view_hz: ['view_hz', 'Player stats label', 'Example player statistics'],
     gr_buyer_thor: ['thor', 'Thor hammer', 'In-game hammer'],
@@ -302,6 +315,12 @@
       'Six rig effects include Slow Spinbot, T Pose, Clap, Wave, Upside Down Head and Orbit Hands.',
       'Use Wall Walk 6 and Hover. Other paid mod time and staff powers are separate.', limits
     ]],
+    player_watching: ['View Hz + Mod Checker · Permanent bundle', [
+      'Save $1.50 on the regular $10 total. If you already own one tool, buy just the missing one.',
+      'View Hz shows name, distance, refresh rate, FPS, ping and mod count when other players share stats.',
+      'Open Mod Checker on the left of your menu. Select a player in your room to see the mods their game reports or send a report to staff.',
+      'Missing stats do not prove a player has no mods. This bundle gives no staff permissions.'
+    ]],
     mod_checker: ['Permanent Mod Checker', [
       'Open the left-side room list, select a player and page through the active mods reported by their game.',
       'Report a player from the panel for Cheating, Toxicity, Hate Speech or Other.',
@@ -373,6 +392,7 @@
   var arrivalViews = [['entrances', 'Explosion'], ['ice', 'Ice Shatter'], ['confetti', 'Confetti'], ['portal', 'Galaxy Portal'], ['entry-controls', 'Entrance controls']];
   var voiceViews = [['voice-controls', 'Voice changer · Pitch and local preview']];
   var galleries = {
+    'mod_checker-detail': [['view_hz-detail', 'View Hz · Example player stats']],
     voice: voiceViews,
     nametags: tagViews,
     entrances: arrivalViews,
@@ -427,7 +447,13 @@
       card.className = 'card';
       card.setAttribute('aria-pressed', String(Boolean(state.selected && state.selected.sku === item.sku)));
       var art = document.createElement('span'); art.className = 'product-art ' + item.tag; art.setAttribute('aria-hidden', 'true');
-      var image = preview(item, false); if (image) art.appendChild(image);
+      if (item.sku === 'gr_buyer_player_watching') {
+        art.classList.add('watch-bundle');
+        art.append(preview({ sku: 'gr_buyer_mod_checker' }, false), preview({ sku: 'gr_buyer_view_hz' }, false));
+      } else {
+        var image = preview(item, false);
+        if (image) art.appendChild(image);
+      }
       var kind = document.createElement('span'); kind.className = 'kind'; kind.textContent = categories[item.tag] || 'EXTRA';
       var title = document.createElement('span'); title.className = 'product-title'; title.textContent = item.title;
       var description = document.createElement('span'); description.className = 'blurb'; description.textContent = item.blurb;
@@ -611,7 +637,13 @@
       var pickSku = state.incomingSku || state.generation === 0 && saved && saved.sku;
       if (saved && Array.isArray(saved.cart)) {
         var previous = Array.from(new Set(saved.cart)).map(findItem);
-        if (previous.every(Boolean) && previous.length <= 8) cart = previous;
+        if (previous.every(Boolean) && previous.length <= 8) {
+          cart = combineWatching(previous);
+          if (cart !== previous) {
+            state.key = '';
+            text('cart-note', 'View Hz and Mod Checker are now in one bundle. Check the new total.');
+          }
+        }
         else { state.key = ''; text('cart-note','The catalog changed. Review your selection again.'); }
       }
       if (pickSku) { pickOffer(pickSku); render(); }
