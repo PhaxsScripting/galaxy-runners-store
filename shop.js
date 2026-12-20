@@ -107,6 +107,7 @@
     gr_buyer_plus_12: ['plus_12', 'Galaxy+ gear and monthly charms', 'Crown, wings, planet and 12 charms earned over 12 months'],
     gr_buyer_soundboard: ['soundboard', 'Soundboard panel', 'First of 15 pages · Access Denied is a sound name'],
     gr_buyer_cosmetics: ['cosmetics', 'Saturn Halo from the Galaxy Collection', 'Saturn Halo · One of the included items'],
+    gr_buyer_artist_badges: ['artist_badges', 'Illustrator and Finger Painter badges', 'Two permanent wardrobe badges'],
     gr_buyer_badge_stick: ['badge_stick', 'Admin badge and mod stick', 'Cosmetics only. No staff permissions.'],
     gr_buyer_badge: ['badge', 'Admin badge', 'Cosmetic only. No staff permissions.'],
     gr_buyer_stick: ['stick', 'Mod stick', 'Cosmetic only. No moderation powers.'],
@@ -208,6 +209,12 @@
       'Outfits (CSPOUTFIT) includes stock shirts, arms, pants, chest, back, fur and tag effects.',
       'Only items in these two collections are included. Staff gear, separate premium items and paid menu tools are excluded.'
     ], [], 'cosmetics'],
+    artist_badges: ['Two permanent badges', [
+      'Get the Illustrator badge and the Finger Painter badge together for one price.',
+      'Equip either badge from your wardrobe. Both use the same badge slot.',
+      'Already own one? You get the missing badge at the full bundle price. If you own both, checkout is blocked.',
+      'Cosmetics only. No creator status, verification, staff rank or moderation powers.'
+    ]],
     badge_stick: ['Two permanent cosmetics', ['Wear the Admin badge and carry the Mod stick. Save $5 compared with the two regular prices.', staffNote]],
     badge: ['Permanent Admin badge', ['Equip the Admin badge on your avatar. The Mod stick is sold separately.', staffNote]],
     stick: ['Permanent Mod stick', ['Equip the handheld stick on your avatar. The Admin badge is sold separately.', staffNote]],
@@ -300,6 +307,7 @@
     entrances: arrivalViews,
     studio: voiceViews.concat(tagViews, arrivalViews),
     cosmetics: [['pet-moon', 'Pet Moon · Collection sample']],
+    artist_badges: [['illustrator', 'Illustrator badge'], ['finger_painter', 'Finger Painter badge']],
     badge_stick: [['badge', 'Admin badge · Cosmetic only'], ['stick', 'Mod stick · Cosmetic only']]
   };
   function showPick(item) {
