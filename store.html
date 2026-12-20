@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="site.css">
 <script src="sky.js" defer></script>
 <script src="config.js" defer></script>
-<script src="shop.js?v=10" defer></script>
-<link rel="stylesheet" href="shop.css?v=5">
+<script src="shop.js?v=11" defer></script>
+<link rel="stylesheet" href="shop.css?v=6">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -56,7 +56,11 @@
       <div id="items" class="items" aria-live="polite"></div>
       <p id="empty" hidden>The previous items have been removed. New items will appear here once they are ready.</p>
     </section>
-    <aside class="panel account" aria-labelledby="account-title">
+    <aside id="purchase-panel" class="panel account" aria-labelledby="account-title">
+      <section id="included" aria-labelledby="included-title" hidden>
+        <div class="offer-head"><h2 id="included-title" aria-live="polite"></h2><strong id="included-price"></strong></div>
+        <div id="included-body"></div>
+      </section>
       <h2 id="account-title">CHOOSE A PLAYER</h2>
       <div id="send-mode" hidden>
         <div class="recipient-mode" role="group" aria-label="Who is this for?">

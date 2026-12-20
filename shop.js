@@ -67,7 +67,10 @@
     $('gift-info').hidden = !state.gift;
     text('account-title', state.gift ? 'CHOOSE A FRIEND' : 'CHOOSE A PLAYER');
     $('player-id').placeholder = state.gift ? "Friend's player ID" : 'Your in-game player ID';
-    if (state.selected) text('selected-price', displayPrice(state.selected));
+    if (state.selected) {
+      text('selected-price', displayPrice(state.selected));
+      text('included-price', displayPrice(state.selected));
+    }
     var membership = state.selected && state.selected.tag === 'plus';
     var permanent = state.selected && ['gr_buyer_nametags','gr_buyer_entrances'].includes(state.selected.sku);
     $('terms-note').hidden = !(membership || permanent || state.gift);
@@ -125,7 +128,163 @@
     img.addEventListener('error', function () { img.hidden = true; });
     return img;
   }
+  var voice = ['Voice changer', [
+    '12 presets including Deep, High, Robot, Radio, Alien, Demon, Chipmunk, Echo, Helium, Underwater, Glitch and Giant.',
+    'Use Custom to set pitch from 65% to 150% with the slider or five-point steps. Reset pitch or switch the effect off.',
+    'Hear a 1.5-second preview on your headset. Your mic stays live in voice chat during preview.'
+  ]];
+  var tags = ['Animated nametags', [
+    'Choose Rainbow, Galaxy, Fire, Lightning, Glitch, Typewriter, Wave, Pulse, Shooting Stars or Gradient.',
+    'Adjust red, green and blue at both ends of your gradient.',
+    'Set speed to Slow, Easy, Normal, Fast or Rapid. Pick Normal, Bold, Slanted or Caps text.'
+  ]];
+  var arrivals = ['Lobby entrances', [
+    'Choose Lightning, Meteor, Galaxy Portal, UFO, Black Hole, Explosion, Confetti, Ice Shatter, Smoke, Heavenly Light, Demon, Tornado, Fire Vortex, Digital, Falling Stars or Teleport.',
+    'Preview locally or turn the effect off. Your entrance plays once when you join. Other players can hide it.'
+  ]];
+  var studio = 'Open build 70 or later on this player account before paying. Find the controls under Extras → Studio.';
+  var member = [
+    tags, arrivals,
+    ['Titles and exit effects', [
+      'Choose Stargazer, Orbit Racer, Lunar Legend, Nebula, Comet, Eclipse, Supernova, Moonwalker, Solar Flare or Star Pilot.',
+      'Pick a separate departure effect from all 16 entrance options.'
+    ]],
+    ['Gear and colors', [
+      'Equip a crown, wings, planet companion, scepter and member badge. Choose RGB, Gradient or Galaxy skin.',
+      'Choose Solar, Ice or Starry wrist bands and Pink, Blue or Gold eyes.',
+      'Save, load, randomize or reset looks in style slots on this headset.'
+    ]],
+    ['Effects and emotes', [
+      'Trails include Galaxy, Lightning, Fire, Rainbow and Shooting Stars. Footsteps include Fire, Snow and Stardust.',
+      'Switch on Sun, Ocean or Orbit auras, Comet, Ice or Solar Infection effects and a glow while speaking.',
+      'Play Wave, Clap, Pose, Dizzy or Orbit. Match nearby players with Moon, Sun or Star.'
+    ]],
+    ['Photos, menus and voting', [
+      'Use Moonlight, Solar, Mono or Candy photo filters. Set the menu to Ice, Solar or Rainbow.',
+      'Visit the Galaxy+ lounge display in Comet Cafe to preview the rotating charm gallery.',
+      'Vote each month for Comet, Lunar or Nova. A new vote replaces your previous choice for that month.'
+    ]],
+    ['Rewards you keep', [
+      'Unlock one charm at the start of each of your first 12 membership months. Auto wears the rotating monthly pick while active.',
+      'Collect Frost, Blossom, Sun or Harvest pins based on the season when each membership month starts.',
+      'Earn Bronze at month 1, Silver at 3, Gold at 6, Diamond at 9, Crown at 12 and Celestial at 24. Your membership months add up across purchases.',
+      'Earned charms, seasonal pins and milestones stay after expiry. Other member benefits end unless you own them separately.'
+    ]],
+    ['Member pricing and timing', [
+      'Save 10% on eligible items for this player. Galaxy+ plans and the Studio collection are excluded.',
+      'Prepaid time starts at delivery or at the end of your current term. It runs while offline and never renews automatically.',
+      'Voice changer, soundboard, hero powers and other paid menu upgrades are separate purchases.'
+    ]]
+  ];
+  function plan(term, first) {
+    return [term + ' of Galaxy+ · No auto-renewal', [
+      'Get nametags, entrances, exit effects, gear, styles, voting, rewards and a 10% member discount on eligible items.',
+      'On your first term, ' + first, studio
+    ], member];
+  }
+  var staffNote = 'Cosmetic only. No staff rank, panel, moderation powers or commands.';
+  var limits = 'Room rules and staff restrictions still apply.';
+  var offers = {
+    plus_1: plan('1 month', 'get your first charm and Bronze when your month begins.'),
+    plus_3: plan('3 months', 'earn three charms over three months and reach Silver as month 3 begins.'),
+    plus_12: plan('12 months', 'earn all 12 charms over the year and reach Crown as month 12 begins.'),
+    voice: ['Permanent voice changer', [studio, 'Works with voice chat. Soundboard clips are sold separately.'], [voice]],
+    nametags: ['Permanent nametags', [studio, 'Galaxy+ includes these controls while active. Member titles require an active plan.'], [tags]],
+    entrances: ['Permanent entrances', [studio, 'Galaxy+ includes entrances while active. Exit effects require an active plan.'], [arrivals]],
+    studio: ['Three permanent upgrades', [
+      'Voice changer, animated nametags and lobby entrances. Save $3.01 compared with buying all three at regular prices.',
+      'Available if you do not already own any of these permanent upgrades. No Galaxy+ membership, member titles, exit effects or soundboard included.', studio
+    ], [voice, tags, arrivals]],
+    soundboard: ['Permanent soundboard', [
+      'Browse 115 clips on the latest build, eight per page, in the panel to the right of your menu.',
+      'Play sounds from your avatar in the lobby. Player mutes and volume balancing apply.',
+      'Wait three seconds between plays. Starting another clip replaces yours. Most clips stop within 15 seconds. DAISY09 can play for up to 21 seconds.'
+    ], [], 'sounds'],
+    cosmetics: ['Two permanent collections', [
+      'Galaxy Collection (CSPALL) includes the player space cosmetics.',
+      'Outfits (CSPOUTFIT) includes stock shirts, arms, pants, chest, back, fur and tag effects.',
+      'Only items in these two collections are included. Staff gear, separate premium items and paid menu tools are excluded.'
+    ], [], 'cosmetics'],
+    badge_stick: ['Two permanent cosmetics', ['Wear the Admin badge and carry the Mod stick. Save $5 compared with the two regular prices.', staffNote]],
+    badge: ['Permanent Admin badge', ['Equip the Admin badge on your avatar. The Mod stick is sold separately.', staffNote]],
+    stick: ['Permanent Mod stick', ['Equip the handheld stick on your avatar. The Admin badge is sold separately.', staffNote]],
+    custom_menu: ['Permanent menu customization', [
+      'Set four independent quick slots. Change any slot and save your setup on this headset.',
+      'Choose Pink, Cyan or Gold, or reset the menu style.',
+      'Shortcuts use the same access rules as the original controls. Mod time is separate.'
+    ], [['All 16 shortcuts', [
+      'Platforms, Trigger Platforms, Sticky Platforms and Frozone.',
+      'Fly 5, Fly 8, Hover, Wall Walk 6, Iron Monkey 12 and Grapple Gun.',
+      'Wave, Clap, T Pose, Orbit Hands, Head Bang and Dizzy Monke.'
+    ]]]],
+    donator: ['Eight permanent menu controls', [
+      'Six rig effects include Slow Spinbot, T Pose, Clap, Wave, Upside Down Head and Orbit Hands.',
+      'Use Wall Walk 6 and Hover. Other paid mod time and staff powers are separate.', limits
+    ]],
+    mod_checker: ['Permanent Mod Checker', [
+      'Open the left-side room list, select a player and page through the active mods reported by their game.',
+      'Report a player from the panel for Cheating, Toxicity, Hate Speech or Other.',
+      'Missing stats do not prove a player has no mods. Reports go to staff. This tool cannot ban anyone.'
+    ]],
+    view_hz: ['Permanent player labels', [
+      'See player names and distance in meters above other players in your room.',
+      'Labels show refresh rate (Hz), frames per second (FPS), ping in milliseconds and mod count when shared. Missing readings show No Stats.',
+      'Mod Checker is a separate upgrade for viewing individual mod names and sending reports.'
+    ]],
+    thor: ['Permanent thunder hero', [
+      'Equip the suit and hammer from Extras. Swing and release grip to throw, then grip again to recall.',
+      'Spin your hammer arm to fly, perform a slam and press A to call lightning.',
+      'Choose Normal Gorilla to switch back. Includes this hero only. ' + limits
+    ]],
+    captain: ['Permanent shield hero', [
+      'Equip the suit and shield from Extras. Swing your left arm and release grip to throw. The shield bounces and returns automatically.',
+      'Hold left grip with the shield in front to block. Push it forward to dash. Hits have limited knockback.',
+      'Choose Normal Gorilla to switch back. Includes this hero only. ' + limits
+    ]],
+    mod_hour: ['60 minutes of online play', [
+      'Access all public menu mods marked BANNABLE in Infection while you have time left.',
+      'Time runs automatically in eligible online rooms, even with the mods switched off. It pauses offline. Additional hours add to your balance.',
+      'This gives no staff access, immunity or unban. Turn mods off if staff asks. ' + limits
+    ], [['What the time unlocks', [
+      'Includes restricted speed, jumps, arms, size, flight, gravity, wall walking, platforms, movement presets, gadgets and other BANNABLE public controls.',
+      'Basic Platforms, Trigger Platforms, Fly 5, Fly 8 and Hover already work without paid time. Check the red BANNABLE labels in the current game for the full set.'
+    ]]], 'mods']
+  };
+  function part(tag, value) {
+    var element = document.createElement(tag);
+    element.textContent = value;
+    return element;
+  }
+  function bullets(lines) {
+    var list = document.createElement('ul');
+    lines.forEach(function (line) { list.appendChild(part('li', line)); });
+    return list;
+  }
+  function showContents(item) {
+    var box = $('included-body');
+    var entry = item && offers[item.sku.replace(/^gr_buyer_/, '')];
+    box.replaceChildren();
+    $('included').hidden = !Array.isArray(entry);
+    $('purchase-panel').scrollTop = 0;
+    if ($('included').hidden) return;
+    text('included-title', item.title);
+    text('included-price', displayPrice(item));
+    box.append(part('p', entry[0]), bullets(entry[1]));
+    (entry[2] || []).forEach(function (group) {
+      var details = document.createElement('details');
+      details.append(part('summary', group[0]), bullets(group[1]));
+      box.appendChild(details);
+    });
+    if (entry[3]) {
+      var link = part('a', { sounds: 'See every sound', cosmetics: 'See every included cosmetic', mods: 'Browse the mod list' }[entry[3]]);
+      link.href = 'contents.html#' + entry[3];
+      link.target = '_blank';
+      link.rel = 'noopener';
+      box.appendChild(link);
+    }
+  }
   function showPick(item) {
+    showContents(item);
     var box = $('selected-preview'), image = preview(item, true);
     box.replaceChildren();
     box.hidden = !image;
@@ -148,9 +307,11 @@
       var image = preview(item, false); if (image) art.appendChild(image);
       var kind = document.createElement('span'); kind.className = 'kind'; kind.textContent = categories[item.tag] || 'EXTRA';
       var title = document.createElement('span'); title.className = 'product-title'; title.textContent = item.title;
-      var description = document.createElement('span'); description.className = 'blurb'; description.textContent = item.sku === 'gr_buyer_soundboard' && item.blurb.startsWith('Play 11 sounds') ? '11 sounds now. 100+ sounds in the next update, including arcade effects, boings and thunder. Nearby players can hear them.' : item.blurb;
+      var description = document.createElement('span'); description.className = 'blurb'; description.textContent = item.blurb;
       var price = document.createElement('span'); price.className = 'price'; price.textContent = displayPrice(item);
-      card.append(art, kind, title, description, price);
+      var hint = part('span', 'See what’s included');
+      hint.className = 'offer-link';
+      card.append(art, kind, title, description, price, hint);
       if (item.available === false) { var coming = document.createElement('span'); coming.className = 'coming-soon'; coming.textContent = 'COMING SOON'; card.appendChild(coming); }
       card.addEventListener('click', function () {
         if (state.busy) return;
