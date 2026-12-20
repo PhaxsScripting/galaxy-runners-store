@@ -2,10 +2,10 @@
   'use strict';
   var api = String((window.GR_STORE || {}).api || '').replace(/\/+$/, '');
   var state = { gift: false, gifts: false, token: '', account: null, items: [], selected: null, open: false, category: 'all', key: '', busy: false, order: '', generation: 0, incomingSku: '' };
-  var poll, attempt = 0, checking = false, orderVersion = 0, waitingSku = '', cancelled = false;
+  var cart = [], resumeOrder = null, poll, attempt = 0, checking = false, orderVersion = 0, waitingSku = '', cancelled = false;
   function clearOrder() {
     clearTimeout(poll); attempt = 0; checking = false; orderVersion++; waitingSku = ''; cancelled = false;
-    state.order = ''; $('order-box').hidden = true; $('check-order').disabled = false;
+    resumeOrder = null; $('edit-order').hidden = $('resume').hidden = $('feedback').hidden = true; text('feedback-result', ''); $('feedback-choices').hidden = false; state.order = ''; $('order-box').hidden = true; $('check-order').disabled = false;
     $('check-order').hidden = false; text('order-product', ''); text('order-message', '');
     $('confirm-player').checked = false;
   }
@@ -13,7 +13,7 @@
   function $(id) { return document.getElementById(id); }
   function text(id, value) { $(id).textContent = value || ''; }
   function remember() {
-    try { sessionStorage.setItem('gr-shop', JSON.stringify({ gift: state.gift, token: state.token, order: state.order, key: state.key, sku: state.selected && state.selected.sku })); } catch (err) {}
+    try { sessionStorage.setItem('gr-shop', JSON.stringify({ cart: cart.map(i => i.sku), gift: state.gift, token: state.token, order: state.order, key: state.key, sku: state.selected && state.selected.sku })); } catch (err) {}
   }
   async function call(path, body) {
     var requestGeneration = state.generation;
@@ -40,18 +40,85 @@
     var offer = state.account && state.account.prices && state.account.prices[item.sku];
     return Number.isSafeInteger(offer) && offer > 0 && offer < item.amount ? offer : item.amount;
   }
-  function amount(item) {
-    var total = memberPrice(item);
-    var credit = storeCredit();
-    return item.available !== false && total >= credit + 100 ? total - credit : total;
+  function money(cents) { return '$' + (cents / 100).toFixed(2); }
+  function upgrade(item) {
+    return item && ['gr_buyer_badge','gr_buyer_stick'].includes(item.sku) && memberPrice(item) <= 500;
   }
   function displayPrice(item) {
-    return amount(item) < item.amount ? '$' + (amount(item) / 100).toFixed(2) + (memberPrice(item) < item.amount ? ' with Galaxy+' : '') : item.price;
+    return money(memberPrice(item)) + (upgrade(item) ? ' upgrade' : memberPrice(item) < item.amount ? ' with Galaxy+' : '');
   }
+  function basket() { return cart.length ? cart : state.selected ? [state.selected] : []; }
+  function subtotal() { return basket().reduce((sum, item) => sum + memberPrice(item), 0); }
+  function due() { return subtotal() - (subtotal() >= storeCredit() + 100 ? storeCredit() : 0); }
+  function findItem(sku) { return state.items.find(item => item.sku === sku && item.available !== false); }
+  function completeSet() {
+    return ['gr_buyer_badge','gr_buyer_stick'].map(findItem).find(upgrade);
+  }
+  function changeCart(next, note) {
+    if (state.busy || checking || waitingSku) return;
+    cart = next;
+    state.key = '';
+    $('confirm-player').checked = false;
+    text('cart-note', note || '');
+    text('checkout-message','');
+    remember(); render(); account();
+  }
+  function addItem() {
+    var item = state.selected;
+    if (!item || item.available === false || cart.includes(item)) return;
+    var list = cart.concat(item);
+    var has = key => list.some(i => i.sku === 'gr_buyer_' + key);
+    var note = '';
+    if (['badge','stick','badge_stick'].filter(has).length > 1 || (has('badge_stick') && completeSet())) {
+      var set = completeSet() || findItem('gr_buyer_badge_stick');
+      if (!set) return text('cart-note', 'Choose only one badge or stick offer.');
+      list = list.filter(i => !['gr_buyer_badge','gr_buyer_stick','gr_buyer_badge_stick'].includes(i.sku)).concat(set);
+      note = 'Combined into the best available badge and stick price.';
+    }
+    var studioSet = findItem('gr_buyer_studio');
+    if (!has('studio') && studioSet && ['voice','nametags','entrances'].every(has)) {
+      var parts = list.filter(i => ['gr_buyer_voice','gr_buyer_nametags','gr_buyer_entrances'].includes(i.sku));
+      if (memberPrice(studioSet) <= parts.reduce((sum,i) => sum + memberPrice(i),0)) list.push(studioSet);
+    }
+    if (has('studio') && ['voice','nametags','entrances'].some(has)) {
+      list = list.filter(i => !['gr_buyer_voice','gr_buyer_nametags','gr_buyer_entrances'].includes(i.sku));
+      note = 'Studio already includes voice, nametags and entrances.';
+    }
+    if (list.filter(i => i.tag === 'plus').length > 1) return text('cart-note', 'Remove your current Galaxy+ choice before adding another.');
+    if (list.length > 8) return text('cart-note', 'You can buy up to eight items together.');
+    changeCart(list, note || 'Added ' + item.title + '.');
+  }
+  function paintCart() {
+    var locked = Boolean(state.busy || checking || waitingSku);
+    var added = cart.includes(state.selected);
+    $('add-cart').hidden = !state.open || !state.selected || state.selected.available === false;
+    $('add-cart').disabled = added || locked;
+    text('add-cart', added ? 'IN CART' : 'ADD TO CART');
+    $('cart').hidden = !cart.length;
+    text('cart-title', 'YOUR CART (' + cart.length + ')');
+    var root = $('cart-lines');
+    root.replaceChildren();
+    cart.forEach(function (item) {
+      var row = part('li',''), remove = part('button','Remove');
+      remove.type = 'button'; remove.disabled = locked;
+      remove.setAttribute('aria-label','Remove ' + item.title);
+      remove.addEventListener('click', function () {
+        if (cart.length === 1) pickOffer('');
+        changeCart(cart.filter(i => i !== item), 'Removed ' + item.title + '.');
+      });
+      row.append(part('span',item.title), part('strong',money(memberPrice(item))), remove);
+      root.appendChild(row);
+    });
+    text('total-title', cart.length ? 'CART TOTAL' : 'YOUR PICK');
+    text('selected-title', cart.length ? cart.length + (cart.length === 1 ? ' item' : ' items') + ' in one payment' : state.selected ? state.selected.title : 'Choose an item from the shop.');
+    text('selected-price', basket().length ? money(due()) : '');
+    text('cart-saving', state.selected && !added && cart.length ? 'Your preview is separate until you add it.' : '');
+  }
+  $('add-cart').addEventListener('click', addItem);
   function setMode(gift) {
     if (state.busy || checking || !state.gifts || state.gift === gift || waitingSku) return;
     state.generation++;
-    state.gift = gift;
+    cart = []; state.gift = gift;
     state.key = ''; state.account = null; state.token = '';
     $('player-id').value = ''; $('request-button').disabled = false;
     clearOrder(); text('account-message', ''); text('checkout-message', '');
@@ -71,15 +138,19 @@
       text('selected-price', displayPrice(state.selected));
       text('included-price', displayPrice(state.selected));
     }
-    var membership = state.selected && state.selected.tag === 'plus';
-    var permanent = state.selected && ['gr_buyer_nametags','gr_buyer_entrances'].includes(state.selected.sku);
+    paintCart();
+    var membership = basket().some(i => i.tag === 'plus');
+    var permanent = basket().some(i => ['gr_buyer_nametags','gr_buyer_entrances','gr_buyer_studio'].includes(i.sku));
     $('terms-note').hidden = !(membership || permanent || state.gift);
-    text('terms-note', membership ? 'Prepaid access starts at delivery or after the current term. No automatic renewal. Earned charms stay unlocked. Auto wears the monthly pick while your membership is active. Voice is sold separately.' : permanent ? 'Permanent access. Galaxy+ already includes this feature while active.' : 'Gifts are delivered to the confirmed player. View them under Extras, then Studio in build 70 or later.');
-    $('savings').hidden = !(state.selected && memberPrice(state.selected) < state.selected.amount);
-    text('savings', 'This player gets 10% off with Galaxy+.');
+    text('terms-note', membership ? 'Prepaid access starts at delivery or after the current term. No automatic renewal. Earned charms stay unlocked. Auto wears the monthly pick while your membership is active. Voice is sold separately.' : permanent ? 'Galaxy+ includes nametags and entrances while active. Buying them separately gives permanent access.' : 'Gifts are delivered to the confirmed player. View them under Extras, then Studio in build 70 or later.');
+    var saving = basket().reduce((total,i) => total + i.amount - memberPrice(i), 0);
+    var offer = basket().some(i => ['gr_buyer_stick','gr_buyer_badge','gr_buyer_badge_stick'].includes(i.sku)) && completeSet();
+    var fullSet = offer && basket().some(i => i.sku === 'gr_buyer_badge_stick');
+    $('savings').hidden = !saving && !offer;
+    text('savings', offer ? 'Complete your set. Select ' + offer.title + ' for ' + money(memberPrice(offer)) + '.' : 'Galaxy+ saves you ' + money(saving) + '.');
     var credit = storeCredit();
     var reserved = state.account && state.account.creditPending;
-    var tooSmall = credit && state.selected && memberPrice(state.selected) < credit + 100;
+    var tooSmall = credit && basket().length && subtotal() < credit + 100;
     var label = '$' + (credit / 100).toFixed(2);
     $('store-credit').hidden = !credit;
     text('store-credit', reserved ? 'Your ' + label + ' credit is reserved. Return to the original checkout or wait for it to expire.' :
@@ -89,13 +160,13 @@
     $('link-step').hidden = Boolean(state.account);
     text('account-name', state.account && state.account.name);
     text('account-id', state.account && state.account.playfabId);
-    var ready = state.open && state.account && state.selected && !tooSmall && state.selected.available !== false;
-    var delayed = ready && waitingSku === state.selected.sku;
+    var ready = state.open && state.account && basket().length && !fullSet && !tooSmall && !reserved && basket().every(i => i.available !== false);
+    var delayed = Boolean(waitingSku);
     $('confirm-row').hidden = !ready || delayed;
-    text('confirm-text', ready ? (state.gift ? 'Gift ' : 'Send ') + state.selected.title + ' to ' + state.account.name + ' (' + state.account.playfabId + ').' : '');
+    text('confirm-text', ready ? (state.gift ? 'Gift ' : 'Send ') + basket().map(i => i.title).join(', ') + ' to ' + state.account.name + ' (' + state.account.playfabId + ').' : '');
     $('checkout').disabled = !ready || delayed || !$('confirm-player').checked || state.busy || checking;
-    text('checkout', !state.open ? 'CHECKOUT CLOSED' : tooSmall ? 'CHOOSE ANOTHER ITEM' : delayed ? 'CHECK ORDER ABOVE' : 'CONTINUE TO STRIPE');
-    $('logout').disabled = state.busy;
+    text('checkout', !state.open ? 'CHECKOUT CLOSED' : tooSmall ? 'CHOOSE ANOTHER ITEM' : fullSet ? 'CHOOSE THE UPGRADE' : delayed || reserved ? 'CHECK ORDER ABOVE' : 'CONTINUE TO STRIPE');
+    $('logout').disabled = state.busy || checking;
   }
   var previews = {
     gr_buyer_voice: ['voice', 'Voice changer controls', 'Voice and pitch controls'],
@@ -361,7 +432,7 @@
       var title = document.createElement('span'); title.className = 'product-title'; title.textContent = item.title;
       var description = document.createElement('span'); description.className = 'blurb'; description.textContent = item.blurb;
       var price = document.createElement('span'); price.className = 'price'; price.textContent = displayPrice(item);
-      var hint = part('span', 'See what’s included');
+      var hint = part('span', cart.includes(item) ? 'In your cart' : 'See what’s included');
       hint.className = 'offer-link';
       card.append(art, kind, title, description, price, hint);
       if (item.available === false) { var coming = document.createElement('span'); coming.className = 'coming-soon'; coming.textContent = 'COMING SOON'; card.appendChild(coming); }
@@ -395,7 +466,7 @@
   function acceptHandoff() {
     var incoming = new URLSearchParams(location.hash.slice(1));
     if (!incoming.has('id') && !incoming.has('sku')) return false;
-    state.incomingSku = incoming.get('sku') || '';
+    cart = []; state.incomingSku = incoming.get('sku') || '';
     state.gift = false; state.generation++; state.key = ''; state.busy = false; clearOrder();
     if (incoming.has('id')) {
       var id = (incoming.get('id') || '').trim().toUpperCase();
@@ -410,12 +481,34 @@
     return true;
   }
   window.addEventListener('hashchange', acceptHandoff);
-  async function checkOrder() {
+  function redirect(url) {
+    const destination = new URL(url);
+    if (destination.origin !== 'https://checkout.stripe.com' || destination.username || destination.password) throw new Error('Unable to confirm the checkout link.');
+    window.location.assign(destination.href);
+  }
+  $('edit-order').addEventListener('click', function () { if (resumeOrder === state.order) checkOrder('cancel'); });
+  $('resume').addEventListener('click', function () { if (resumeOrder === state.order) checkOrder(true); });
+  [['browsing','Just browsing'],['price','Price or tax'],['method','Payment method'],['technical','Page issue'],['later','Paying later'],['other','Other']].forEach(function (choice) {
+    var button = part('button', choice[1]); button.type = 'button';
+    button.addEventListener('click', async function () {
+      var id = state.order;
+      $('feedback-choices').hidden = true;
+      try {
+        await call('feedback', { token: state.token, orderId: id, reason: choice[0] });
+        if (id === state.order) text('feedback-result','Thanks for letting us know.');
+      } catch (err) { if (id === state.order) { $('feedback-choices').hidden = false; text('feedback-result',err.message); } }
+    });
+    $('feedback-choices').appendChild(button);
+  });
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted && state.order && state.account) { state.busy = false; checkOrder(); $('order-box').scrollIntoView(); }
+  });
+  async function checkOrder(resume) {
     if (!state.order || checking) return;
     clearTimeout(poll);
-    $('order-box').hidden = false; text('order-id', state.order);
+    var initial = $('order-box').hidden; $('order-box').hidden = false; text('order-id', state.order); if (initial) $('order-box').scrollIntoView({ block: 'start' });
     if (!state.account) { text('order-message', 'Open this order in the original checkout tab or contact support with the order ID.'); $('check-order').hidden = true; return; }
-    checking = true; account();
+    checking = true; $('edit-order').disabled = $('resume').disabled = true; account();
     var order = state.order, version = orderVersion;
     function current() { return version === orderVersion && state.order === order && generation === state.generation; }
     function follow() {
@@ -425,31 +518,36 @@
     $('check-order').disabled = true;
     var generation = state.generation;
     try {
-      var data = await call('order', { token: state.token, orderId: state.order });
+      var data = await call('order', { token: state.token, orderId: state.order, resume: resume === true, cancel: resume === 'cancel' });
       if (!current()) return;
       if (data.orderId !== order || typeof data.sku !== 'string') throw new Error('Order details could not be confirmed.');
       var pending = ['pending', 'paid', 'creating', 'refunding'].includes(data.status);
-      if (data.creditCents && state.account.creditPending && !['pending', 'creating'].includes(data.status)) {
-        var updated = await call('account', { token: state.token });
+      resumeOrder = data.status === 'pending' && data.resumable ? order : null;
+      $('edit-order').hidden = $('resume').hidden = !resumeOrder;
+      $('feedback').hidden = !resumeOrder && data.status !== 'expired';
+      if (resume === true && resumeOrder && data.url) return redirect(data.url);
+      if ((data.creditCents || data.status === 'granted') && !['pending', 'creating', 'paid'].includes(data.status)) {
+        var updated = await call('account', { token: state.token }).catch(function () { return null; });
         if (!current()) return;
-        state.account = updated.account;
+        if (updated) { state.account = updated.account; render(); }
         $('confirm-player').checked = false;
       }
       $('order-box').dataset.state = data.status;
       text('order-product', data.title + ' • ' + data.price + ' USD • ' + state.account.playfabId);
-      text('order-message', cancelled && data.status === 'pending' ? 'You left checkout. If you did not pay, you can return to Stripe to finish.' : data.status === 'paid' ? 'Payment received. Delivering your item now. Please do not buy it again.' : data.message);
-      waitingSku = pending && !(cancelled && data.status === 'pending') || data.status === 'review' ? data.sku : '';
+      text('order-message', resumeOrder ? 'Your checkout is open until ' + new Date(data.expiresAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '. Resume the same order to pay.' : data.status === 'paid' ? 'Payment received. Delivering your item now. Please do not buy it again.' : data.message);
+      waitingSku = pending || data.status === 'review' ? data.sku : '';
       $('check-order').hidden = !pending;
-      if (!pending && state.selected && state.selected.sku === data.sku) {
-        state.key = ''; $('confirm-player').checked = false; remember();
+      if (data.status === 'granted') { cart = []; pickOffer(''); render(); text('cart-note', ''); }
+      if (!pending) {
+        state.key = ''; $('confirm-player').checked = false; if (data.status === 'granted') state.order = ''; remember();
       }
-      if (pending && waitingSku) follow();
+      if (pending && !resumeOrder && waitingSku) follow();
     } catch (err) {
       if (!current()) return;
       text('order-message', err.status === 401 || err.status === 404 ? 'Use the original checkout tab or contact support with this order ID.' : 'Unable to verify delivery. Check again before buying.');
       if (!err.status || err.status >= 500) follow();
     } finally {
-      if (current()) { checking = false; $('check-order').disabled = false; account(); }
+      if (current() || (!state.order && version === orderVersion)) { checking = false; $('edit-order').disabled = $('resume').disabled = false; $('check-order').disabled = false; account(); }
     }
   }
   $('confirm-player').addEventListener('change', account);
@@ -471,23 +569,24 @@
   $('logout').addEventListener('click', async function () {
     var generation = state.generation;
     if (state.busy) return;
-    state.generation++; generation = state.generation; clearOrder(); state.busy = true; account();
+    cart = []; state.generation++; generation = state.generation; clearOrder(); state.busy = true; account();
     try { await call('logout', { token: state.token }); } catch (err) { if (generation === state.generation) { state.busy = false; account(); text('account-message', err.message); } return; }
     if (generation !== state.generation) return;
     state.busy = false; state.token = ''; state.account = null; state.key = ''; remember(); render(); account(); text('account-message', 'This browser is unlinked.');
   });
   $('checkout').addEventListener('click', async function () {
-    if ($('checkout').disabled || !$('confirm-player').checked || state.busy || !state.account || !state.selected || state.selected.available === false || !state.open) return;
+    if ($('checkout').disabled || !$('confirm-player').checked || state.busy || !state.account || !basket().length || !state.open) return;
     state.busy = true; account(); text('checkout-message', 'Opening secure checkout...');
     var generation = state.generation;
     if (!state.key) state.key = crypto.randomUUID();
     remember();
     try {
-      var data = await call('checkout', { token: state.token, sku: state.selected.sku, key: state.key, gift: state.gift, expectedAmount: amount(state.selected) });
+      var picks = basket().map(i => i.sku);
+      var data = await call('checkout', { token: state.token, sku: picks.length === 1 ? picks[0] : undefined, skus: picks.length > 1 ? picks : undefined, key: state.key, gift: state.gift, expectedAmount: due() });
       if (generation !== state.generation) return;
       if (!/^GR[0-9A-F]{20}$/.test(data.orderId)) throw new Error('Unable to confirm the order ID.');
       clearOrder(); state.order = data.orderId; remember();
-      if (data.url && new URL(data.url).origin === 'https://checkout.stripe.com' && !new URL(data.url).username && !new URL(data.url).password) { window.location.assign(data.url); return; }
+      if (data.url) { redirect(data.url); waitingSku = 'pending'; return; }
       await checkOrder(); text('checkout-message', data.message || 'Check your order above.');
     } catch (err) { if (generation === state.generation) text('checkout-message', err.message); }
     finally { if (generation === state.generation) { state.busy = false; account(); } }
@@ -502,7 +601,7 @@
     if (handed) saved = null;
     if (!handed && /^GR[0-9A-F]{20}$/.test(params.get('order') || params.get('cancelled') || '')) state.order = params.get('order') || params.get('cancelled');
     cancelled = !handed && !!state.order && params.get('cancelled') === state.order;
-    if (state.order && !cancelled && saved && state.order === saved.order) waitingSku = saved.sku || '';
+    if (state.token && state.order && saved && state.order === saved.order) waitingSku = 'pending';
     history.replaceState(null, '', location.pathname);
     try {
       var data = await call('status?catalog=2'); state.gifts = data.gifts === true; state.gift = Boolean(state.gifts && saved && saved.gift); state.open = data.open === true && data.mode === 'live'; state.items = (Array.isArray(data.items) ? data.items : []).concat(Array.isArray(data.upcoming) ? data.upcoming : []);
@@ -510,6 +609,11 @@
       if (!state.open && data.mode === 'live') text('shop-status', 'Browse the collection. Checkout is closed while we verify in-game delivery.');
       filters(); render();
       var pickSku = state.incomingSku || state.generation === 0 && saved && saved.sku;
+      if (saved && Array.isArray(saved.cart)) {
+        var previous = Array.from(new Set(saved.cart)).map(findItem);
+        if (previous.every(Boolean) && previous.length <= 8) cart = previous;
+        else { state.key = ''; text('cart-note','The catalog changed. Review your selection again.'); }
+      }
       if (pickSku) { pickOffer(pickSku); render(); }
       if (state.token) { var requestedToken = state.token, generation = state.generation; var linked = await call('account', { token: requestedToken }); if (generation === state.generation && requestedToken === state.token) state.account = linked.account; }
       render(); account(); await checkOrder();
