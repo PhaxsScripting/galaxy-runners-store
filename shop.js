@@ -98,22 +98,22 @@
     $('logout').disabled = state.busy;
   }
   var previews = {
-    gr_buyer_voice: ['voice', 'Microphone and waveform', 'Permanent voice presets and pitch controls'],
-    gr_buyer_nametags: ['nametags', 'Animated name card', 'Permanent name effects'],
-    gr_buyer_entrances: ['entrances', 'Orbit portal', 'Permanent lobby effects'],
-    gr_buyer_studio: ['studio', 'Studio collection', 'All three permanent upgrades'],
-    gr_buyer_plus_1: ['plus', 'Galaxy+ star', 'One prepaid month. No auto renewal.'],
-    gr_buyer_plus_3: ['plus', 'Galaxy+ star', 'Three prepaid months. No auto renewal.'],
-    gr_buyer_plus_12: ['plus', 'Galaxy+ star', 'Twelve prepaid months. No auto renewal.'],
-    gr_buyer_soundboard: ['soundboard', 'Soundboard panel', 'First page of sounds'],
-    gr_buyer_cosmetics: ['cosmetics', 'A sample of the included cosmetics', 'Collection samples'],
+    gr_buyer_voice: ['voice', 'Voice changer controls', 'Voice and pitch controls'],
+    gr_buyer_nametags: ['nametags', 'Three in-game nametag styles', 'Rainbow, Fire and Wave · Sample player name'],
+    gr_buyer_entrances: ['entrances', 'Explosion arrival effect', 'Explosion · Lobby entrance'],
+    gr_buyer_studio: ['studio', 'Nametags, voice controls and entrance effects', 'Studio · Three permanent upgrades'],
+    gr_buyer_plus_1: ['plus_1', 'Galaxy+ gear and monthly charms', 'Crown, wings, planet and first charm'],
+    gr_buyer_plus_3: ['plus_3', 'Galaxy+ gear and monthly charms', 'Crown, wings, planet and 3 charms earned over 3 months'],
+    gr_buyer_plus_12: ['plus_12', 'Galaxy+ gear and monthly charms', 'Crown, wings, planet and 12 charms earned over 12 months'],
+    gr_buyer_soundboard: ['soundboard', 'Soundboard panel', 'First of 15 pages · Access Denied is a sound name'],
+    gr_buyer_cosmetics: ['cosmetics', 'Saturn Halo from the Galaxy Collection', 'Saturn Halo · One of the included items'],
     gr_buyer_badge_stick: ['badge_stick', 'Admin badge and mod stick', 'Cosmetics only. No staff permissions.'],
     gr_buyer_badge: ['badge', 'Admin badge', 'Cosmetic only. No staff permissions.'],
     gr_buyer_stick: ['stick', 'Mod stick', 'Cosmetic only. No moderation powers.'],
-    gr_buyer_custom_menu: ['custom_menu', 'Four custom quick slots', 'Example quick slots'],
-    gr_buyer_donator: ['donator', 'Donator Menu controls', 'Included mod controls'],
-    gr_buyer_mod_checker: ['mod_checker', 'Mod Checker room list', 'Example players'],
-    gr_buyer_view_hz: ['view_hz', 'View Hz player label', 'Example player statistics'],
+    gr_buyer_custom_menu: ['custom_menu', 'Custom menu shortcut slots', 'Example quick slots'],
+    gr_buyer_donator: ['donator', 'Donator Menu controls', 'Rig and movement toggles'],
+    gr_buyer_mod_checker: ['mod_checker', 'Room list in Mod Checker', 'Example players'],
+    gr_buyer_view_hz: ['view_hz', 'Player stats label', 'Example player statistics'],
     gr_buyer_thor: ['thor', 'Thor hammer', 'In-game hammer'],
     gr_buyer_captain: ['captain', 'Captain America shield', 'In-game shield'],
     gr_buyer_mod_hour: ['mod_hour', 'One hour of online mod time', 'Timed access, no physical item']
@@ -122,7 +122,10 @@
     if (!item || !Object.prototype.hasOwnProperty.call(previews, item.sku)) return null;
     var data = previews[item.sku], img = document.createElement('img');
     var panel = detailed && ['soundboard', 'custom_menu', 'donator', 'mod_checker', 'view_hz'].indexOf(data[0]) >= 0;
-    img.src = ['plus','studio','nametags','voice','entrances'].includes(data[0]) ? 'previews/' + data[0] + '.svg' : 'previews/' + data[0] + (panel ? '-panel' : '') + '.webp';
+    var key = data[0];
+    if (['custom_menu','donator','view_hz','mod_checker','soundboard'].includes(key)) key += panel ? '-detail' : '-card';
+    if (key === 'cosmetics') key = 'saturn';
+    img.src = 'previews/' + key + '.webp';
     img.alt = detailed ? data[1] : '';
     img.decoding = 'async';
     img.addEventListener('error', function () { img.hidden = true; });
@@ -283,15 +286,56 @@
       box.appendChild(link);
     }
   }
+  var gearViews = [
+    ['crown', 'Crown'], ['wings', 'Wings'], ['planet', 'Planet companion'],
+    ['scepter', 'Scepter'], ['member-badge', 'Member badge'], ['wrist', 'Wrist band'],
+    ['charms', 'Monthly charms · Earn one per month for the first 12 months']
+  ];
+  var tagViews = [['nametags', 'Rainbow, Fire and Wave · Sample player name'], ['tag-controls', 'Nametag controls']];
+  var arrivalViews = [['entrances', 'Explosion'], ['ice', 'Ice Shatter'], ['confetti', 'Confetti'], ['portal', 'Galaxy Portal'], ['entry-controls', 'Entrance controls']];
+  var voiceViews = [['voice-controls', 'Voice changer · Pitch and local preview']];
+  var galleries = {
+    voice: voiceViews,
+    nametags: tagViews,
+    entrances: arrivalViews,
+    studio: voiceViews.concat(tagViews, arrivalViews),
+    cosmetics: [['pet-moon', 'Pet Moon · Collection sample']],
+    badge_stick: [['badge', 'Admin badge · Cosmetic only'], ['stick', 'Mod stick · Cosmetic only']]
+  };
   function showPick(item) {
     showContents(item);
     var box = $('selected-preview'), image = preview(item, true);
     box.replaceChildren();
     box.hidden = !image;
     if (!image) return;
-    var caption = document.createElement('figcaption');
-    caption.textContent = previews[item.sku][2];
+    var data = previews[item.sku], key = data[0];
+    var slides = item.tag === 'plus' ? gearViews.concat(tagViews, arrivalViews) : galleries[key];
+    var caption = part('figcaption', data[2]);
     box.append(image, caption);
+    if (!slides) return;
+    var views = [[key === 'cosmetics' ? 'saturn' : key, data[2]]].concat(slides.filter(function (slide) { return slide[0] !== key; }));
+    var position = 0;
+    var controls = document.createElement('div');
+    controls.className = 'preview-steps';
+    var counter = part('span', '1 / ' + views.length);
+    caption.setAttribute('aria-live', 'polite');
+    function step(direction, label) {
+      var button = part('button', label);
+      button.type = 'button';
+      button.setAttribute('aria-label', label + ' preview of ' + item.title);
+      button.addEventListener('click', function () {
+        position = (position + direction + views.length) % views.length;
+        var view = views[position];
+        image.hidden = false;
+        image.src = 'previews/' + view[0] + '.webp';
+        image.alt = view[1];
+        caption.textContent = view[1];
+        counter.textContent = (position + 1) + ' / ' + views.length;
+      });
+      return button;
+    }
+    controls.append(step(-1, 'Previous'), counter, step(1, 'Next'));
+    box.appendChild(controls);
   }
   function render() {
     var root = $('items');

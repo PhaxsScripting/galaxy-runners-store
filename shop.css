@@ -48,9 +48,6 @@
 #confirm-row[hidden] { display: none; }
 .catalog .product-art { height: clamp(126px, 12vw, 168px); border-radius: 14px; background: radial-gradient(ellipse at 50% 52%, #47357880, #1d153c22 72%); }
 .product-art img { width: 100%; height: 100%; min-height: 0; object-fit: contain; filter: drop-shadow(0 6px 7px #06051866); }
-#selected-preview { margin: 10px 0; text-align: center; }
-#selected-preview img { max-width: 100%; max-height: 200px; border-radius: 10px; }
-#selected-preview figcaption { font-size: .88rem; color: var(--muted); margin-top: 4px; }
 .recipient-mode { display:grid; grid-template-columns:1fr 1fr; gap:5px; padding:5px; border:1px solid #644699; border-radius:16px; background:#0c0920; margin:12px 0; }
 .recipient-mode button { border:0; border-radius:11px; min-height:48px; background:transparent; color:#c6bbe6; font:inherit; font-weight:700; cursor:pointer; }
 .recipient-mode [aria-pressed="true"] { background:linear-gradient(115deg,#69ebff,#b99aff); color:#14102b; }
@@ -82,3 +79,10 @@
 .inventory h3 { color: var(--gold); }
 .inventory ul { columns: 15rem; padding: 0; list-style: none; font-size: .92rem; }
 .inventory li { break-inside: avoid; padding: .25rem 0; overflow-wrap: anywhere; }
+#selected-preview { text-align: center; margin: 14px 0; border: 1px solid #3e3064; border-radius: 14px; padding: 10px; background: #0c0920; }
+#selected-preview img { width: 100%; height: clamp(145px, 21vh, 200px); object-fit: contain; vertical-align: middle; }
+#selected-preview figcaption { font-size: .88rem; margin-top: 4px; color: #e0d8ff; line-height: 1.35; }
+.preview-steps { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 9px; font-size: .875rem; color: var(--muted); }
+.preview-steps button { background: #201939; color: var(--cyan); border: 1px solid #584392; border-radius: 10px; min-height: 44px; flex: 1; max-width: 100px; padding: 6px; font: inherit; font-weight: 700; cursor: pointer; }
+.preview-steps button:hover, .preview-steps button:focus-visible { border-color: var(--cyan); color: white; }
+.product-art img { border-radius: 10px; }
