@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ban options | Galaxy Runners</title>
+<meta name="description" content="Check a temporary ban, wait for expiry or appeal for free.">
+<meta name="theme-color" content="#120c2a">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://gummy-tag-backend.onrender.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.3'%3E%3Cstop offset='0' stop-color='%23c9a7ff'/%3E%3Cstop offset='.6' stop-color='%236a45ff'/%3E%3Cstop offset='1' stop-color='%231b0d48'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='20' fill='url(%23g)'/%3E%3Cellipse cx='32' cy='34' rx='30' ry='7' fill='none' stroke='%23ffd36b' stroke-width='4' transform='rotate(-16 32 34)'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="store.css">
+<link rel="stylesheet" href="site.css">
+<script src="sky.js" defer></script>
+<script src="config.js" defer></script>
+<script src="unban.js" defer></script>
+<link rel="stylesheet" href="unban.css">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="planets" aria-hidden="true"><div class="planet p1"></div><div class="planet p2"></div><div class="planet p3"></div></div>
+<nav class="nav" aria-label="Site"><a href="./">HOME</a><a href="store.html">STORE</a><a href="support.html">SUPPORT</a><a href="privacy.html">PRIVACY</a><a href="terms.html">TERMS</a></nav>
+<main class="options">
+  <header>
+    <a class="brand" href="./">GALAXY RUNNERS</a>
+    <h1>Ban options</h1>
+    <p>You can wait for a temporary ban to end or <a href="https://discord.gg/sdx9BG4Rkd" rel="noopener">appeal for free</a>. You never have to pay to appeal.</p>
+  </header>
+  <section class="panel" aria-label="Temporary ban">
+    <div id="lookup">
+      <label for="player">Player ID</label>
+      <p class="muted" id="help">Use your ban notice or the SUPPORT screen. IDs use zero (0), never the letter O.</p>
+      <div class="entry">
+        <input id="player" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Your player ID" aria-describedby="help">
+        <button id="check" class="btn" type="button">Check ID</button>
+      </div>
+    </div>
+    <div id="offer" hidden>
+      <h2>End this ban early</h2>
+      <dl><dt>Player ID</dt><dd id="who"></dd><dt>Ends for free</dt><dd id="end"></dd><dt>One time price</dt><dd id="price"></dd></dl>
+      <p>Check the ID before paying. This only lifts the listed ban. It does not erase your moderation history or protect you from future bans.</p>
+      <label class="confirm"><input id="agree" type="checkbox"> <span>This is my ID. I understand I can wait or appeal for free. If I’m under 18, I have a parent’s permission.</span></label>
+      <button id="pay" class="btn good" disabled type="button">Continue to Stripe</button>
+      <p class="muted">Stripe shows any tax before you pay. Restart the game after confirmation.</p>
+    </div>
+    <div id="receipt" hidden>
+      <h2>Order status</h2>
+      <p id="reference"></p>
+    </div>
+    <p id="notice" role="status" aria-live="polite"></p>
+    <button id="retry" class="btn" hidden type="button">Check payment again</button>
+    <a id="reset" href="unban.html" hidden>Check another ID</a>
+  </section>
+  <section class="rates" aria-label="Prices in US dollars">
+    <h2>Early return prices</h2>
+    <dl><dt>Toxicity</dt><dd>$5</dd><dt>Hate speech</dt><dd>$7</dd><dt>Cheating</dt><dd>$10</dd><dt>Unspecified reason</dt><dd>$7</dd></dl>
+    <p class="muted">Only single eligible temporary bans with over 50 minutes left qualify. Permanent bans, independent headset blocks and safety restrictions need staff review.</p>
+  </section>
+  <footer><a href="support.html">Support</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></footer>
+</main>
+</body>
+</html>

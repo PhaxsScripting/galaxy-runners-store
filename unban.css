@@ -1,0 +1,28 @@
+[hidden]{display:none!important}
+.options{position:relative;z-index:1;display:block;width:min(92%,590px);margin:32px auto 60px;color:#f6f2ff;font:16px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+.options h1{font-size:clamp(36px,7vw,54px);line-height:1.1;color:#fff;margin:12px 0}
+.options h2{font:700 21px/1.3 system-ui,sans-serif;color:#fff;margin:0 0 12px}
+.options p{margin:10px 0 16px}
+.options a{color:#73efff;text-decoration:underline;text-underline-offset:3px}
+.options .brand{font-weight:900;font-size:13px;letter-spacing:3px;text-decoration:none}
+.options .panel,.rates{background:#150f2bef;border:1px solid #584982;border-radius:22px;padding:clamp(18px,4vw,28px);margin:20px 0}
+.options .panel{box-shadow:0 12px 45px #0a011960;border-color:#6251aa}
+.options .muted{color:#c6bddd;font-size:15px}
+.options .entry,.confirm{display:flex;gap:12px;align-items:center}
+.options label{font-weight:700;color:white;font-size:17px}
+.options .confirm{font-size:15px;font-weight:500;align-items:flex-start;margin:18px 0;cursor:pointer}
+#agree{accent-color:#6ff7de;width:20px;height:20px;flex:none;margin:2px 0}
+#player{flex:1;min-width:0;padding:13px 10px;font:600 17px/1.4 ui-monospace,monospace;color:white;background:#0a0718;border:1px solid #8975cc;border-radius:12px}
+.options .btn{width:auto;min-height:50px;font:bold 16px/1.4 system-ui;padding:12px 18px;border:none;border-radius:12px;background:#83edff;color:#101023;cursor:pointer}
+.options .btn:disabled{opacity:.55;cursor:default}
+.options :focus-visible{outline:3px solid #ffdb70;outline-offset:3px}
+#pay{width:100%;background:#61f4bb}
+.options dl{display:grid;grid-template-columns:auto 1fr;gap:8px 15px;margin:12px 0}
+.options dt{color:#c6bddd}
+.options dd{margin:0;text-align:right;font-weight:bold}
+#price,.rates dd{color:#ffd967}
+#offer{border-top:1px solid #584982;padding-top:22px;margin-top:24px}
+#notice{color:#ffde93;margin:14px 0 0}
+#notice:empty{display:none}
+#retry,#reset{display:inline-block;margin:16px 12px 0 0}
+@media(max-width:510px){.entry{flex-direction:column;align-items:stretch!important}.options{margin-top:16px}#player{width:100%;box-sizing:border-box}#offer dl{grid-template-columns:1fr;gap:3px}#offer dd{text-align:left;margin-bottom:6px}}
