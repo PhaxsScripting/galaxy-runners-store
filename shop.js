@@ -9,7 +9,7 @@
     $('check-order').hidden = false; text('order-product', ''); text('order-message', '');
     $('confirm-player').checked = false;
   }
-  var categories = { all: 'ALL', cosmetics: 'COSMETICS', menus: 'MENUS', powers: 'POWERS', time: 'MOD TIME', plus: 'GALAXY+' };
+  var categories = { all: 'ALL', cosmetics: 'COSMETICS', menus: 'MENUS', powers: 'POWERS', time: 'MOD TIME', plus: 'GALAXY+', unbans: 'UNBANS' };
   function $(id) { return document.getElementById(id); }
   function text(id, value) { $(id).textContent = value || ''; }
   function remember() {
@@ -436,11 +436,44 @@
     controls.append(step(-1, 'Previous'), counter, step(1, 'Next'));
     box.appendChild(controls);
   }
+  var unbans = [], browsed = false;
+  function banCard(item) {
+    var card = document.createElement('a');
+    card.className = 'card ban-card';
+    card.href = 'unban.html?item=' + item.id;
+    card.style.setProperty('--accent', item.color);
+    var art = part('span', '');
+    art.className = 'product-art';
+    art.setAttribute('aria-hidden', 'true');
+    var ns = 'http://www.w3.org/2000/svg';
+    var icon = document.createElementNS(ns, 'svg');
+    icon.setAttribute('viewBox', '0 0 160 130');
+    ['return-key', item.symbol].forEach(function (symbol) {
+      var use = document.createElementNS(ns, 'use');
+      use.setAttribute('href', '#' + symbol);
+      icon.appendChild(use);
+    });
+    art.appendChild(icon);
+    card.appendChild(art);
+    [['kind', 'UNBAN'], ['product-title', item.title], ['blurb', item.description], ['price', money(item.cents)], ['offer-link', 'Check eligibility']].forEach(function (row) {
+      var node = part('span', row[1]);
+      node.className = row[0];
+      card.appendChild(node);
+    });
+    return card;
+  }
   function render() {
     var root = $('items');
     root.replaceChildren();
     var items = state.items.filter(function (i) { return state.category === 'all' || i.tag === state.category; });
-    $('empty').hidden = items.length !== 0;
+    var onlyBans = state.category === 'unbans';
+    var showBans = onlyBans || state.category === 'all';
+    $('ban-info').hidden = !onlyBans;
+    $('shop-status').hidden = onlyBans;
+    $('h-terms').parentElement.hidden = onlyBans;
+    $('purchase-panel').hidden = onlyBans;
+    root.closest('.shop-layout').classList.toggle('ban-layout', onlyBans);
+    $('empty').hidden = items.length !== 0 || showBans && unbans.length > 0;
     items.forEach(function (item) {
       var card = document.createElement('button');
       card.type = 'button';
@@ -464,21 +497,28 @@
       if (item.available === false) { var coming = document.createElement('span'); coming.className = 'coming-soon'; coming.textContent = 'COMING SOON'; card.appendChild(coming); }
       card.addEventListener('click', function () {
         if (state.busy) return;
+        browsed = true;
         if (!state.selected || state.selected.sku !== item.sku) { state.key = ''; $('confirm-player').checked = false; }
         state.selected = item; showPick(item); text('selected-title', item.title); text('selected-price', item.price); text('checkout-message', item.available === false ? item.message : !state.open ? 'Preview only. Checkout is closed.' : state.account ? '' : 'Select your player ID to buy this item.');
         remember(); account();
-        Array.from(root.children).forEach(function (node) { node.setAttribute('aria-pressed', String(node === card)); });
+        Array.from(root.querySelectorAll('button.card')).forEach(function (node) { node.setAttribute('aria-pressed', String(node === card)); });
         if (window.matchMedia('(max-width:850px)').matches) $('account-title').parentElement.scrollIntoView({ block: 'start' });
       });
       root.appendChild(card);
     });
+    if (showBans) unbans.forEach(function (item) { root.appendChild(banCard(item)); });
   }
   function filters() {
-    if (!state.items.length) return;
+    $('filters').replaceChildren();
+    if (!state.items.length && !unbans.length) return;
     Object.keys(categories).forEach(function (key) {
-      if (key !== 'all' && !state.items.some(function (i) { return i.tag === key; })) return;
+      if (key === 'unbans' ? !unbans.length : key !== 'all' && !state.items.some(function (i) { return i.tag === key; })) return;
       var button = document.createElement('button'); button.type = 'button'; button.className = 'filter'; button.textContent = categories[key]; button.setAttribute('aria-pressed', String(key === state.category));
-      button.addEventListener('click', function () { state.category = key; Array.from($('filters').children).forEach(function (b) { b.setAttribute('aria-pressed', String(b === button)); }); render(); });
+      button.addEventListener('click', function () {
+        browsed = true;
+        state.category = key;
+        history.replaceState(null, '', location.pathname + (key === 'unbans' ? '?category=unbans' : ''));
+        Array.from($('filters').children).forEach(function (b) { b.setAttribute('aria-pressed', String(b === button)); }); render(); });
       $('filters').appendChild(button);
     });
   }
@@ -492,6 +532,7 @@
   function acceptHandoff() {
     var incoming = new URLSearchParams(location.hash.slice(1));
     if (!incoming.has('id') && !incoming.has('sku')) return false;
+    if (state.category === 'unbans') { state.category = 'all'; filters(); }
     cart = []; state.incomingSku = incoming.get('sku') || '';
     state.gift = false; state.generation++; state.key = ''; state.busy = false; clearOrder();
     if (incoming.has('id')) {
@@ -634,6 +675,18 @@
       text('shop-status', data.mode === 'test' ? 'TEST SHOP: no real payments. Test purchases are limited to staff accounts.' : data.message || 'Select your player ID, choose an item, then pay securely with Stripe.');
       if (!state.open && data.mode === 'live') text('shop-status', 'Browse the collection. Checkout is closed while we verify in-game delivery.');
       filters(); render();
+      if (state.open && window.GR_UNBANS) {
+        call('unban').then(function (status) {
+          if (status.available !== true) return;
+          unbans = window.GR_UNBANS;
+          if (params.get('category') === 'unbans' && !handed && !browsed && !state.order) {
+            state.category = 'unbans';
+            history.replaceState(null, '', location.pathname + '?category=unbans');
+          }
+          filters();
+          render();
+        }).catch(function () {});
+      }
       var pickSku = state.incomingSku || state.generation === 0 && saved && saved.sku;
       if (saved && Array.isArray(saved.cart)) {
         var previous = Array.from(new Set(saved.cart)).map(findItem);

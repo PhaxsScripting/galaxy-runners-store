@@ -13,8 +13,9 @@
 <link rel="stylesheet" href="site.css">
 <script src="sky.js" defer></script>
 <script src="config.js" defer></script>
-<script src="shop.js?v=16" defer></script>
-<link rel="stylesheet" href="shop.css?v=9">
+<script src="unban-items.js?v=1" defer></script>
+<script src="shop.js?v=unbans1" defer></script>
+<link rel="stylesheet" href="shop.css?v=unbans1">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -26,6 +27,21 @@
     <linearGradient id="gold-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c2"/><stop offset=".5" stop-color="#ffd36b"/><stop offset="1" stop-color="#ff8a33"/></linearGradient>
     <linearGradient id="pink-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd1ea"/><stop offset=".5" stop-color="#ff6fb5"/><stop offset="1" stop-color="#9b7bff"/></linearGradient>
     <linearGradient id="purple-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3d8ff"/><stop offset=".5" stop-color="#9b7bff"/><stop offset="1" stop-color="#43d6e8"/></linearGradient>
+    <symbol id="return-key" viewBox="0 0 160 130">
+      <g fill="none" stroke="currentColor">
+        <circle cx="80" cy="65" r="57" opacity=".13" fill="currentColor"/>
+        <ellipse cx="80" cy="68" rx="77" ry="20" stroke-width="2.5" opacity=".85" transform="rotate(-21 80 68)"/>
+        <path d="M61 55V38a19 19 0 0 1 38 0" stroke-width="10" stroke-linecap="round"/>
+        <path d="M59 54V38a19 19 0 0 1 38 0" stroke="white" stroke-opacity=".65" stroke-width="3" stroke-linecap="round"/>
+        <rect x="43" y="49" width="74" height="60" rx="14" fill="#14132f" stroke-width="4"/>
+        <rect x="48" y="54" width="64" height="50" rx="10" fill="currentColor" opacity=".16"/>
+        <path d="M32 32v14m-7-7h14m89 51v10m-5-5h10m-7-69v6m-3-3h6" stroke-width="2.6" stroke-linecap="round"/>
+      </g>
+    </symbol>
+    <symbol id="chat" viewBox="0 0 160 130"><path d="M63 68h34v21H79l-10 7v-7h-6zM71 76h18M71 82h10"/></symbol>
+    <symbol id="voice" viewBox="0 0 160 130"><path d="M65 76v6m7-13v19m8-25v31m8-24v16m7-11v7"/></symbol>
+    <symbol id="pad" viewBox="0 0 160 130"><path d="M65 72q1-5 7-4h16q6-1 7 4l4 14q0 9-10-1H71q-10 10-10 1zM72 73v7m-3.5-3.5h7M86 78h.5M90 74h.5"/></symbol>
+    <symbol id="question" viewBox="0 0 160 130"><path d="M71 72a9 8 0 1 1 14 6q-5 2-5 7M80 93v.5"/></symbol>
   </defs>
 </svg>
 <div class="lights" aria-hidden="true"><i class="bulb" style="--i:0"></i><i class="bulb" style="--i:1"></i><i class="bulb" style="--i:2"></i><i class="bulb" style="--i:3"></i><i class="bulb" style="--i:4"></i><i class="bulb" style="--i:5"></i><i class="bulb" style="--i:6"></i><i class="bulb" style="--i:7"></i><i class="bulb" style="--i:8"></i><i class="bulb" style="--i:9"></i><i class="bulb" style="--i:10"></i><i class="bulb" style="--i:11"></i><i class="bulb" style="--i:12"></i><i class="bulb" style="--i:13"></i><i class="bulb" style="--i:14"></i><i class="bulb" style="--i:15"></i><i class="bulb" style="--i:16"></i><i class="bulb" style="--i:17"></i><i class="bulb" style="--i:18"></i><i class="bulb" style="--i:19"></i></div>
@@ -61,6 +77,11 @@
     <section class="panel catalog" aria-labelledby="catalog-title">
       <h2 id="catalog-title">CHOOSE YOUR EXTRAS</h2>
       <div id="filters" class="filters" role="group" aria-label="Product categories"></div>
+      <div id="ban-info" hidden>
+        <h3>Temporary bans</h3>
+        <p>Choose the reason on your ban notice. Your player ID determines eligibility and the final price. Unbans have a separate checkout.</p>
+        <p>Only a single eligible ban of up to seven days with over 50 minutes left qualifies. You can wait for the ban to end or <a class="link" href="https://discord.gg/sdx9BG4Rkd" rel="noopener">appeal for free</a>.</p>
+      </div>
       <div id="items" class="items" aria-live="polite"></div>
       <p id="empty" hidden>The previous items have been removed. New items will appear here once they are ready.</p>
     </section>

@@ -3,6 +3,13 @@
   const el = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
   const orderId = params.get('order') || params.get('cancelled');
+  const pick = !orderId && (window.GR_UNBANS || []).find(item => item.id === params.get('item'));
+  if (pick) {
+    document.title = pick.title + ' | Galaxy Runners';
+    el('ban-title').textContent = pick.title;
+    el('ban-pick').textContent = '$' + (pick.cents / 100).toFixed(2) + ' USD for this reason. Check your ID to confirm eligibility and price.';
+    el('ban-pick').hidden = false;
+  }
   const label = text => { el('notice').textContent = text; };
   const messages = {
     granted: 'Ban lifted. Close Galaxy Runners completely and reopen it. If another restriction appears, contact support.',
@@ -74,6 +81,11 @@
       const q = await call('quote', { playfabId });
       if (q.playfabId !== playfabId || !q.quote || ![500, 700, 1000].includes(q.amount)) throw new Error('Please refresh your quote.');
       current = q;
+      el('ban-difference').hidden = !pick || pick.cents === q.amount;
+      if (pick && pick.cents !== q.amount) {
+        el('ban-title').textContent = 'Ban options';
+        el('ban-pick').hidden = true;
+      }
       el('who').textContent = q.playfabId;
       el('end').textContent = new Date(q.expires).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
       el('price').textContent = '$' + (q.amount / 100).toFixed(2) + ' USD';

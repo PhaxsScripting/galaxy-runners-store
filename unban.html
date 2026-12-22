@@ -13,7 +13,8 @@
 <link rel="stylesheet" href="site.css">
 <script src="sky.js" defer></script>
 <script src="config.js" defer></script>
-<script src="unban.js" defer></script>
+<script src="unban-items.js?v=1" defer></script>
+<script src="unban.js?v=2" defer></script>
 <link rel="stylesheet" href="unban.css">
 </head>
 <body>
@@ -23,7 +24,8 @@
 <main class="options">
   <header>
     <a class="brand" href="./">GALAXY RUNNERS</a>
-    <h1>Ban options</h1>
+    <h1 id="ban-title">Ban options</h1>
+    <p id="ban-pick" hidden></p>
     <p>You can wait for a temporary ban to end or <a href="https://discord.gg/sdx9BG4Rkd" rel="noopener">appeal for free</a>. You never have to pay to appeal.</p>
   </header>
   <section class="panel" aria-label="Temporary ban">
@@ -37,6 +39,7 @@
     </div>
     <div id="offer" hidden>
       <h2>End this ban early</h2>
+      <p id="ban-difference" hidden>The price for this ID differs from the item you chose. Check the amount below before continuing.</p>
       <dl><dt>Player ID</dt><dd id="who"></dd><dt>Ends for free</dt><dd id="end"></dd><dt>One time price</dt><dd id="price"></dd></dl>
       <p>Check the ID before paying. This only lifts the listed ban. It does not erase your moderation history or protect you from future bans.</p>
       <label class="confirm"><input id="agree" type="checkbox"> <span>This is my ID. I understand I can wait or appeal for free. If I’m under 18, I have a parent’s permission.</span></label>
@@ -54,7 +57,7 @@
   <section class="rates" aria-label="Prices in US dollars">
     <h2>Early return prices</h2>
     <dl><dt>Toxicity</dt><dd>$5</dd><dt>Hate speech</dt><dd>$7</dd><dt>Cheating</dt><dd>$10</dd><dt>Unspecified reason</dt><dd>$7</dd></dl>
-    <p class="muted">Only single eligible temporary bans with over 50 minutes left qualify. Permanent bans, independent headset blocks and safety restrictions need staff review.</p>
+    <p class="muted">Only one eligible temporary ban of seven days or less with over 50 minutes left qualifies. Permanent bans, independent headset blocks and safety restrictions need staff review.</p>
   </section>
   <footer><a href="support.html">Support</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></footer>
 </main>
