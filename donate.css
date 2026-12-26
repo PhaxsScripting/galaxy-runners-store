@@ -1,0 +1,24 @@
+.donate-open { position: absolute; top: 14px; right: 18px; z-index: 5; padding: 11px 20px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #ffe39a, #ff9d3c); color: #2a1500; font: 900 15px/1.2 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif; letter-spacing: 0.1em; cursor: pointer; box-shadow: 0 4px 0 #a5561a, 0 0 22px rgba(255, 170, 70, 0.4); }
+.donate-open:hover { filter: brightness(1.08); }
+.donate-open:active { transform: translateY(3px); box-shadow: 0 1px 0 #a5561a; }
+.donate-box { width: min(92vw, 420px); max-height: 92vh; padding: 26px; border: 1px solid #6251aa; border-radius: 22px; background: #150f2b; color: #f6f2ff; font: 16px/1.5 system-ui, sans-serif; box-shadow: 0 20px 70px #000a; }
+.donate-box::backdrop { background: rgba(5, 3, 14, 0.75); }
+.donate-box h2 { margin: 0 0 8px; color: #fff; font: 900 24px/1.2 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif; letter-spacing: 0.05em; }
+.donate-box p { margin: 0 0 16px; color: #cfc8ef; }
+.donate-box label { display: block; margin: 0 0 8px; color: #fff; font-weight: 700; }
+.donate-amount { display: flex; align-items: center; gap: 8px; padding: 0 16px; border: 2px solid #584982; border-radius: 14px; background: #0a0718; }
+.donate-amount:focus-within { border-color: #43d6e8; }
+.donate-amount span { color: #ffd967; font-size: 24px; font-weight: 800; }
+.donate-box .donate-amount input, .donate-box .donate-amount input:focus { flex: 1; min-width: 0; height: 56px; padding: 0; border: 0; outline: 0; background: none; color: #fff; font: 700 24px/1 system-ui, sans-serif; letter-spacing: 0; box-shadow: none; }
+.donate-box .donate-note { margin: 14px 0 0; color: #ffde93; }
+.donate-box .donate-note:empty { display: none; }
+.donate-row { display: flex; gap: 12px; margin-top: 18px; }
+.donate-row button { flex: 1; min-height: 50px; border: 0; border-radius: 12px; background: #61f4bb; color: #101023; font: 800 16px/1.2 system-ui, sans-serif; cursor: pointer; }
+.donate-row .donate-close { flex: 0 1 auto; padding: 0 20px; border: 2px solid #584982; background: none; color: #d9d2ff; }
+.donate-row button:disabled { opacity: 0.55; cursor: default; }
+.donate-box .donate-small { margin: 14px 0 0; color: #a69cd0; font-size: 14px; }
+.donate-open:focus-visible, .donate-row button:focus-visible { outline: 3px solid #43d6e8; outline-offset: 3px; }
+.donate-box [hidden] { display: none; }
+@media (max-width: 860px) {
+  .donate-open { position: relative; display: block; top: 0; right: 0; margin: 12px 14px 4px auto; }
+}
